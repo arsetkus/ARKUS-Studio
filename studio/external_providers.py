@@ -22,6 +22,12 @@ from engine.library import store_media
 from .config import load_ai_settings
 
 
+DEFAULT_HEADERS = {
+    "User-Agent": "ARKUS-Studio/1.0",
+    "Accept": "application/json",
+}
+
+
 def _http_opener(url: str):
     if "127.0.0.1" in url or "localhost" in url:
         return build_opener(ProxyHandler({}))
@@ -30,16 +36,49 @@ def _http_opener(url: str):
 
 def _http_post_json(url: str, payload: dict[str, Any], headers: dict[str, str] | None = None, timeout: float = 90.0) -> tuple[bytes, str]:
     body = json.dumps(payload).encode("utf-8")
-    req_headers = {"Content-Type": "application/json", **(headers or {})}
+    req_headers = {**DEFAULT_HEADERS, "Content-Type": "application/json", **(headers or {})}
     req = Request(url, data=body, headers=req_headers, method="POST")
     with _http_opener(url).open(req, timeout=timeout) as resp:
         return resp.read(), resp.headers.get("Content-Type", "")
 
 
 def _http_get_bytes(url: str, headers: dict[str, str] | None = None, timeout: float = 60.0) -> tuple[bytes, str]:
-    req = Request(url, headers=headers or {}, method="GET")
+    req_headers = {**DEFAULT_HEADERS, **(headers or {})}
+    req = Request(url, headers=req_headers, method="GET")
     with _http_opener(url).open(req, timeout=timeout) as resp:
         return resp.read(), resp.headers.get("Content-Type", "")
+
+
+def _normalize_openai_base(base_url: str) -> str:
+    url = (base_url or "").strip().rstrip("/")
+    for suffix in ("/chat/completions", "/completions", "/audio/speech", "/images/generations"):
+        if url.endswith(suffix):
+            url = url[: -len(suffix)].rstrip("/")
+    if url and url.count("/") <= 2:
+        url = f"{url}/v1"
+    return url
+
+
+def _decode_http_error(exc: HTTPError) -> str:
+    try:
+        raw = exc.read().decode("utf-8", errors="replace").strip()
+        if raw:
+            try:
+                data = json.loads(raw)
+                if isinstance(data, dict):
+                    err = data.get("error")
+                    if isinstance(err, dict) and err.get("message"):
+                        return f"HTTP {exc.code}: {err['message']}"
+                    if isinstance(err, str):
+                        return f"HTTP {exc.code}: {err}"
+                    if data.get("message"):
+                        return f"HTTP {exc.code}: {data['message']}"
+            except ValueError:
+                pass
+            return f"HTTP {exc.code}: {raw[:200]}"
+    except OSError:
+        pass
+    return f"HTTP {exc.code}: {exc.reason}"
 
 
 def _convert_audio_to_wav(raw_bytes: bytes, suffix: str, destination: Path) -> float:
@@ -102,7 +141,7 @@ def synthesize_external_audio(
     base_url = (cfg.get("base_url") or "").strip().rstrip("/")
 
     if provider == "openai_tts":
-        endpoint = (base_url or "https://api.openai.com/v1") + "/audio/speech"
+        endpoint = _normalize_openai_base(base_url or "https://api.openai.com/v1") + "/audio/speech"
         headers = {"Authorization": f"Bearer {api_key}"} if api_key else {}
         raw, ctype = _http_post_json(
             endpoint,
@@ -201,7 +240,7 @@ def generate_external_visual(
     ext = ".png"
 
     if provider == "openai_image":
-        endpoint = (base_url or "https://api.openai.com/v1") + "/images/generations"
+        endpoint = _normalize_openai_base(base_url or "https://api.openai.com/v1") + "/images/generations"
         headers = {"Authorization": f"Bearer {api_key}"} if api_key else {}
         raw, _ = _http_post_json(
             endpoint,
@@ -299,23 +338,39 @@ def test_provider_connection(section: str, candidate: dict[str, Any] | None = No
         if section == "llm":
             if provider == "builtin":
                 return {"ok": True, "message": "Asisten Lokal (Kus) selalu siap tanpa internet."}
-            if provider == "gemini":
+            if provider == "gemini" or (provider == "auto" and api_key and "generativelanguage.googleapis.com" in base_url):
                 if not api_key:
                     return {"ok": False, "message": "API key Gemini belum diisi."}
                 url = f"https://generativelanguage.googleapis.com/v1beta/models?key={api_key}"
                 raw, _ = _http_get_bytes(url, timeout=8.0)
-                count = len(json.loads(raw.decode("utf-8")).get("models", []))
-                return {"ok": True, "message": f"Terhubung ke Gemini API ({count} model tersedia)."}
-            if provider in {"ollama", "auto"} and ("11434" in base_url or provider == "ollama"):
-                root = base_url[:-3] if base_url.endswith("/v1") else base_url
-                raw, _ = _http_get_bytes(f"{root}/api/tags", timeout=3.0)
-                models = [m.get("name") for m in json.loads(raw.decode("utf-8")).get("models", [])]
-                return {"ok": True, "message": f"Ollama lokal aktif ({len(models)} model: {', '.join(models[:3]) or 'kosong'})."}
-            if not base_url:
+                models = [
+                    m.get("name", "").removeprefix("models/")
+                    for m in json.loads(raw.decode("utf-8")).get("models", [])
+                    if "generateContent" in m.get("supportedGenerationMethods", [])
+                ]
+                return {"ok": True, "models": models, "message": f"Terhubung ke Gemini API ({len(models)} model siap pakai)."}
+            if provider == "ollama" or (provider == "auto" and not api_key):
+                root = base_url[:-3] if base_url.endswith("/v1") else (base_url or "http://127.0.0.1:11434")
+                try:
+                    raw, _ = _http_get_bytes(f"{root}/api/tags", timeout=3.0)
+                except OSError:
+                    if provider == "auto":
+                        return {"ok": True, "message": "Ollama belum berjalan; Kus memakai Asisten Lokal bawaan."}
+                    return {"ok": False, "message": f"Ollama belum aktif di {root}. Jalankan Ollama terlebih dahulu."}
+                models = [m.get("name") for m in json.loads(raw.decode("utf-8")).get("models", []) if m.get("name")]
+                if not models:
+                    return {"ok": False, "message": "Ollama aktif tapi belum ada model yang terpasang (jalankan: ollama pull llama3.1)."}
+                return {"ok": True, "models": models, "message": f"Ollama lokal aktif ({', '.join(models[:3])})."}
+            if provider in {"openai", "groq", "openrouter", "deepseek"} and not api_key:
+                return {"ok": False, "message": "API key belum diisi."}
+            norm_base = _normalize_openai_base(base_url)
+            if not norm_base:
                 return {"ok": False, "message": "Alamat server LLM belum diisi."}
             headers = {"Authorization": f"Bearer {api_key}"} if api_key else {}
-            raw, _ = _http_get_bytes(f"{base_url}/models", headers=headers, timeout=8.0)
-            return {"ok": True, "message": "Endpoint LLM merespons dengan baik."}
+            raw, _ = _http_get_bytes(f"{norm_base}/models", headers=headers, timeout=10.0)
+            payload = json.loads(raw.decode("utf-8"))
+            models = [m.get("id") for m in payload.get("data", []) if isinstance(m, dict) and m.get("id")]
+            return {"ok": True, "models": models[:15], "message": f"Terhubung! ({len(models)} model tersedia)."}
 
         if section == "audio":
             if provider == "local":
@@ -329,7 +384,7 @@ def test_provider_connection(section: str, candidate: dict[str, Any] | None = No
             if provider == "openai_tts":
                 if not api_key and "api.openai.com" in (base_url or "https://api.openai.com/v1"):
                     return {"ok": False, "message": "API key OpenAI TTS belum diisi."}
-                endpoint = (base_url or "https://api.openai.com/v1") + "/models"
+                endpoint = _normalize_openai_base(base_url or "https://api.openai.com/v1") + "/models"
                 headers = {"Authorization": f"Bearer {api_key}"} if api_key else {}
                 _http_get_bytes(endpoint, headers=headers, timeout=8.0)
                 return {"ok": True, "message": "Server OpenAI/Compatible TTS siap digunakan."}
@@ -351,14 +406,18 @@ def test_provider_connection(section: str, candidate: dict[str, Any] | None = No
                 _http_get_bytes(url, timeout=8.0)
                 return {"ok": True, "message": "Terhubung ke Google Imagen / Gemini API."}
             if provider == "openai_image":
-                endpoint = (base_url or "https://api.openai.com/v1") + "/models"
+                if not api_key and "api.openai.com" in (base_url or "https://api.openai.com/v1"):
+                    return {"ok": False, "message": "API key OpenAI belum diisi."}
+                endpoint = _normalize_openai_base(base_url or "https://api.openai.com/v1") + "/models"
                 headers = {"Authorization": f"Bearer {api_key}"} if api_key else {}
                 _http_get_bytes(endpoint, headers=headers, timeout=8.0)
                 return {"ok": True, "message": "Server OpenAI Image siap digunakan."}
             if not base_url:
                 return {"ok": False, "message": "Alamat endpoint Video/Visual eksternal belum diisi."}
             return {"ok": True, "message": f"Endpoint Video eksternal tersimpan ({base_url})."}
-    except (HTTPError, URLError, OSError, ValueError, KeyError) as exc:
+    except HTTPError as exc:
+        return {"ok": False, "message": f"Gagal terhubung ({_decode_http_error(exc)})"}
+    except (URLError, OSError, ValueError, KeyError) as exc:
         return {"ok": False, "message": f"Gagal terhubung: {exc}"}
 
     return {"ok": False, "message": "Kategori tidak dikenali."}

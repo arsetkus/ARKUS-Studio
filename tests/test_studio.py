@@ -174,6 +174,23 @@ class TestCreativeStudio(unittest.TestCase):
                 TestProviderRequest(section="llm", config={"provider": "builtin"})
             )
             self.assertTrue(test_res["ok"])
+
+            missing_key = routes["/api/studio/settings/test"](
+                TestProviderRequest(section="llm", config={"provider": "gemini", "api_key": ""})
+            )
+            # Clear saved key first to verify missing-key error
+            routes["/api/studio/settings"](
+                AllSettingsRequest(llm={"provider": "gemini", "clear_api_key": True})
+            )
+            missing_key = routes["/api/studio/settings/test"](
+                TestProviderRequest(section="llm", config={"provider": "gemini", "api_key": ""})
+            )
+            self.assertFalse(missing_key["ok"])
+            self.assertIn("API key", missing_key["message"])
+
+            from studio.llm import _normalize_openai_base
+            self.assertEqual(_normalize_openai_base("http://127.0.0.1:11434"), "http://127.0.0.1:11434/v1")
+            self.assertEqual(_normalize_openai_base("https://api.groq.com/openai/v1/chat/completions"), "https://api.groq.com/openai/v1")
         finally:
             app.state.jobs.shutdown()
             app.state.audio_engine.shutdown()

@@ -136,14 +136,30 @@ def normalize_plan(raw: dict[str, Any] | None, fallback: dict[str, Any] | None =
     return out
 
 
+def _opener_for(url: str):
+    if "127.0.0.1" in url or "localhost" in url:
+        return build_opener(ProxyHandler({}))
+    return build_opener()
+
+
+def _normalize_openai_base(base_url: str) -> str:
+    url = (base_url or "").strip().rstrip("/")
+    for suffix in ("/chat/completions", "/completions"):
+        if url.endswith(suffix):
+            url = url[: -len(suffix)].rstrip("/")
+    if url and url.count("/") <= 2:
+        # Bare host like http://127.0.0.1:11434 or https://api.openai.com -> append /v1
+        url = f"{url}/v1"
+    return url
+
+
 def _probe_ollama(base_url: str) -> list[str]:
     """Return available Ollama model names if local Ollama daemon is running."""
-    root = base_url.rstrip("/")
+    root = (base_url or "http://127.0.0.1:11434").strip().rstrip("/")
     if root.endswith("/v1"):
         root = root[:-3]
     try:
-        opener = build_opener(ProxyHandler({}))
-        with opener.open(Request(f"{root}/api/tags"), timeout=0.6) as resp:
+        with _opener_for(root).open(Request(f"{root}/api/tags", headers={"User-Agent": "ARKUS-Studio/1.0"}), timeout=0.8) as resp:
             data = json.loads(resp.read().decode("utf-8"))
             return [m.get("name", "") for m in data.get("models", []) if m.get("name")]
     except (OSError, ValueError):
@@ -165,14 +181,20 @@ def detect_llm_status(cfg: dict[str, Any] | None = None) -> dict[str, Any]:
     ollama_models = _probe_ollama(cfg.get("base_url", "http://127.0.0.1:11434/v1"))
     if provider == "builtin":
         return {"active_mode": "builtin", "label": "Kus · Asisten Lokal", "ollama_models": ollama_models}
-    if provider == "gemini" and cfg.get("api_key"):
-        return {"active_mode": "gemini", "label": f"Kus · Gemini ({cfg.get('model') or 'gemini-2.5-flash'})", "ollama_models": ollama_models}
-    if provider in OPENAI_COMPAT_PROVIDERS and cfg.get("base_url"):
+    if provider == "gemini":
+        if cfg.get("api_key"):
+            return {"active_mode": "gemini", "label": f"Kus · Gemini ({cfg.get('model') or 'gemini-2.5-flash'})", "ollama_models": ollama_models}
+        return {"active_mode": "gemini", "label": "Kus · Gemini (butuh API key)", "ollama_models": ollama_models, "missing_key": True}
+    if provider in OPENAI_COMPAT_PROVIDERS:
         pname = OPENAI_COMPAT_PROVIDERS[provider]
+        if provider != "lmstudio" and not cfg.get("api_key"):
+            return {"active_mode": "openai", "label": f"Kus · {pname} (butuh API key)", "ollama_models": ollama_models, "missing_key": True}
         return {"active_mode": "openai", "label": f"Kus · {pname} ({cfg.get('model') or 'default'})", "ollama_models": ollama_models}
-    if provider == "ollama" and ollama_models:
-        model = cfg.get("model") or ollama_models[0]
-        return {"active_mode": "ollama", "label": f"Kus · Ollama ({model})", "ollama_models": ollama_models, "model": model}
+    if provider == "ollama":
+        if ollama_models:
+            model = cfg.get("model") or ollama_models[0]
+            return {"active_mode": "ollama", "label": f"Kus · Ollama ({model})", "ollama_models": ollama_models, "model": model}
+        return {"active_mode": "ollama", "label": "Kus · Ollama (belum aktif)", "ollama_models": [], "model": cfg.get("model") or ""}
     if provider == "auto":
         if cfg.get("api_key") and "generativelanguage.googleapis.com" in cfg.get("base_url", ""):
             return {"active_mode": "gemini", "label": "Kus · Gemini API", "ollama_models": ollama_models}
@@ -245,8 +267,33 @@ def _extract_json_block(text: str) -> tuple[str, dict[str, Any] | None]:
         return text.strip(), None
 
 
+def _read_http_error(exc: HTTPError) -> str:
+    try:
+        body = exc.read().decode("utf-8", errors="replace").strip()
+        if body:
+            try:
+                parsed = json.loads(body)
+                if isinstance(parsed, dict):
+                    err = parsed.get("error")
+                    if isinstance(err, dict) and err.get("message"):
+                        return f"HTTP {exc.code}: {err['message']}"
+                    if isinstance(err, str):
+                        return f"HTTP {exc.code}: {err}"
+                    if parsed.get("message"):
+                        return f"HTTP {exc.code}: {parsed['message']}"
+            except ValueError:
+                pass
+            return f"HTTP {exc.code}: {body[:220]}"
+    except OSError:
+        pass
+    return f"HTTP {exc.code}: {exc.reason}"
+
+
 def _call_openai_compat(cfg: dict[str, Any], model: str, history: list[dict[str, str]], message: str, current_plan: dict[str, Any]) -> tuple[str, dict[str, Any] | None]:
-    url = cfg["base_url"].rstrip("/") + "/chat/completions"
+    base = _normalize_openai_base(cfg.get("base_url", ""))
+    if not base:
+        raise ValueError("Alamat server LLM belum diisi.")
+    url = f"{base}/chat/completions"
     messages = [{"role": "system", "content": SYSTEM_PROMPT}]
     for item in history[-8:]:
         if item.get("role") in {"user", "assistant"} and item.get("content"):
@@ -258,21 +305,26 @@ def _call_openai_compat(cfg: dict[str, Any], model: str, history: list[dict[str,
             f"Pesan user: {message}"
         ),
     })
-    headers = {"Content-Type": "application/json"}
+    headers = {
+        "Content-Type": "application/json",
+        "Accept": "application/json",
+        "User-Agent": "ARKUS-Studio/1.0",
+    }
     if cfg.get("api_key"):
         headers["Authorization"] = f"Bearer {cfg['api_key']}"
     payload = json.dumps({"model": model, "messages": messages, "temperature": 0.7}).encode("utf-8")
-    opener = build_opener(ProxyHandler({}))
     req = Request(url, data=payload, headers=headers, method="POST")
-    with opener.open(req, timeout=60) as resp:
+    with _opener_for(url).open(req, timeout=60) as resp:
         data = json.loads(resp.read().decode("utf-8"))
     content = data["choices"][0]["message"]["content"]
     return _extract_json_block(content)
 
 
 def _call_gemini(cfg: dict[str, Any], history: list[dict[str, str]], message: str, current_plan: dict[str, Any]) -> tuple[str, dict[str, Any] | None]:
-    model = cfg.get("model") or "gemini-2.5-flash"
-    api_key = cfg.get("api_key", "")
+    model = (cfg.get("model") or "gemini-2.5-flash").strip().removeprefix("models/")
+    api_key = cfg.get("api_key", "").strip()
+    if not api_key:
+        raise ValueError("API key Gemini belum diisi.")
     url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={api_key}"
     contents = []
     for item in history[-8:]:
@@ -293,8 +345,13 @@ def _call_gemini(cfg: dict[str, Any], history: list[dict[str, str]], message: st
         "contents": contents,
         "generationConfig": {"temperature": 0.7},
     }).encode("utf-8")
-    req = Request(url, data=body, headers={"Content-Type": "application/json"}, method="POST")
-    with build_opener().open(req, timeout=60) as resp:
+    req = Request(
+        url,
+        data=body,
+        headers={"Content-Type": "application/json", "Accept": "application/json", "User-Agent": "ARKUS-Studio/1.0"},
+        method="POST",
+    )
+    with _opener_for(url).open(req, timeout=60) as resp:
         data = json.loads(resp.read().decode("utf-8"))
     text = data["candidates"][0]["content"]["parts"][0]["text"]
     return _extract_json_block(text)
@@ -743,6 +800,7 @@ def discuss_with_producer(
     reply = ""
     proposed: dict[str, Any] | None = None
     used_mode = mode
+    conn_error = ""
 
     try:
         if mode == "gemini":
@@ -750,18 +808,29 @@ def discuss_with_producer(
         elif mode in {"ollama", "openai"}:
             model = status.get("model") or cfg.get("model") or "llama3.1"
             reply, proposed = _call_openai_compat(cfg, model, history, clean_msg, plan)
-    except (HTTPError, URLError, OSError, KeyError, IndexError, ValueError):
+    except HTTPError as exc:
         used_mode = "builtin-fallback"
+        conn_error = _read_http_error(exc)
+    except (URLError, OSError, KeyError, IndexError, ValueError) as exc:
+        used_mode = "builtin-fallback"
+        conn_error = str(exc)
 
     if proposed is not None:
         updated_plan = normalize_plan(proposed, fallback=plan)
-    elif used_mode in {"builtin", "builtin-fallback"}:
+    elif used_mode == "builtin":
         reply, updated_plan = _builtin_producer_turn(clean_msg, plan)
+    elif used_mode == "builtin-fallback":
+        reply, updated_plan = _builtin_producer_turn(clean_msg, plan)
+        if conn_error:
+            reply = (
+                f"⚠️ Model AI eksternal belum terhubung ({conn_error}). "
+                f"Sementara dibantu oleh Kus Asisten Lokal:\n\n{reply}"
+            )
     else:
         updated_plan = plan
 
     return {
         "reply": reply,
         "plan": updated_plan,
-        "llm": {**status, "used_mode": used_mode},
+        "llm": {**status, "used_mode": used_mode, "error": conn_error},
     }

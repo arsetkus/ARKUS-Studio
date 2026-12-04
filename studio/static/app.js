@@ -961,11 +961,15 @@ function bindEvents() {
     };
   });
 
+  const defaultModelSet = new Set(Object.values(llmPresetDefaults).map((x) => x.model));
   $("#llmProviderSelect").onchange = () => {
     const d = llmPresetDefaults[$("#llmProviderSelect").value];
     if (d) {
       $("#llmBaseUrl").value = d.url;
-      if (!$("#llmModel").value) $("#llmModel").value = d.model;
+      const curModel = $("#llmModel").value.trim();
+      if (!curModel || defaultModelSet.has(curModel)) {
+        $("#llmModel").value = d.model;
+      }
     }
     syncSettingsVisibility();
   };
@@ -1013,6 +1017,7 @@ function bindEvents() {
   }
 
   async function runConnTest(section, targetEl) {
+    targetEl.style.color = "";
     targetEl.textContent = "Menguji koneksi…";
     try {
       const payload = collectSettingsPayload();
@@ -1021,8 +1026,13 @@ function bindEvents() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ section, config: payload[section] }),
       });
+      targetEl.style.color = res.ok ? "var(--teal)" : "var(--danger)";
       targetEl.textContent = res.message;
+      if (section === "llm" && res.ok && Array.isArray(res.models) && res.models.length && !$("#llmModel").value.trim()) {
+        $("#llmModel").value = res.models[0];
+      }
     } catch (err) {
+      targetEl.style.color = "var(--danger)";
       targetEl.textContent = err.message;
     }
   }
