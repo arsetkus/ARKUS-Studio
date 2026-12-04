@@ -15,6 +15,7 @@ from studio.server import (
     ChatRequest,
     PlanRequest,
     ProduceRequest,
+    SeriesSaveRequest,
     TestProviderRequest,
     VoicePreviewRequest,
     create_app,
@@ -198,6 +199,67 @@ class TestCreativeStudio(unittest.TestCase):
                 CONFIG_FILE.unlink(missing_ok=True)
             else:
                 CONFIG_FILE.write_text(prev_cfg, encoding="utf-8")
+
+    def test_series_brief_and_reusable_properties(self) -> None:
+        app = create_app()
+        routes = {r.path: r.endpoint for r in app.routes if hasattr(r, "endpoint")}
+        created_series_id: str | None = None
+        session_id: str | None = None
+        try:
+            boot = routes["/api/studio/bootstrap"]()
+            self.assertTrue(any(s["series_id"] == "arkus-keluarga-podcast" for s in boot["series"]))
+
+            saved = routes["/api/studio/series"](
+                SeriesSaveRequest(
+                    series={
+                        "name": "Test Keluarga Serial",
+                        "brief": "Serial diskusi keluarga ringan setiap pekan.",
+                        "audience": "Orang tua muda",
+                        "opening_phrase": "Halo Ayah Bunda!",
+                        "closing_phrase": "Sampai jumpa minggu depan!",
+                        "format": "landscape",
+                        "mood": "cinematic",
+                        "pace": "relaxed",
+                        "voice_id": "tutur-f1",
+                        "dialect": "id",
+                        "bgm": "audio/brand.wav",
+                        "brand_name": "Keluarga Kita",
+                        "logo_src": "art/orbit.jpg",
+                        "cover_src": "art/orbit.jpg",
+                        "closing_src": "art/cycle.png",
+                    }
+                )
+            )
+            self.assertTrue(saved["ok"])
+            created_series_id = saved["series"]["series_id"]
+            plan_defaults = saved["plan_defaults"]
+            self.assertEqual(plan_defaults["series_id"], created_series_id)
+            self.assertEqual(plan_defaults["logo_src"], "art/orbit.jpg")
+
+            chat = routes["/api/studio/chat"](
+                ChatRequest(
+                    message="Episode 1 tentang cara menemani anak belajar di rumah",
+                    history=[],
+                    plan=plan_defaults,
+                )
+            )
+            session_id = chat["session_id"]
+            ep_plan = chat["plan"]
+            self.assertEqual(ep_plan["format"], "landscape")
+            self.assertEqual(ep_plan["bgm"], "audio/brand.wav")
+            self.assertEqual(ep_plan["logo_src"], "art/orbit.jpg")
+            self.assertIn("Halo Ayah Bunda!", ep_plan["shots"][0]["dialogue"])
+            self.assertIn("Sampai jumpa minggu depan!", ep_plan["shots"][-1]["dialogue"])
+            # Reusable cover and closing visuals auto-attached
+            self.assertEqual(ep_plan["shots"][0]["asset_src"], "art/orbit.jpg")
+            self.assertEqual(ep_plan["shots"][-1]["asset_src"], "art/cycle.png")
+        finally:
+            if created_series_id:
+                routes["/api/studio/series/{series_id}"](created_series_id)
+            if session_id:
+                (SESSIONS_DIR / f"{session_id}.json").unlink(missing_ok=True)
+            app.state.jobs.shutdown()
+            app.state.audio_engine.shutdown()
 
 
 if __name__ == "__main__":

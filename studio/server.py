@@ -30,7 +30,7 @@ from audio_studio.profiles import create_profile
 from engine.commons import import_media as commons_import_media
 from engine.commons import search as commons_search
 from engine.hardware import hardware
-from engine.library import MIME, library_asset, store_media, thumbnail
+from engine.library import MIME, assets as list_library_assets, library_asset, store_media, thumbnail
 from engine.project import MAX_ASSET, ProjectError
 
 from . import __version__
@@ -62,6 +62,14 @@ from .external_providers import (
 )
 from .gaps import analyze_missing_materials, generate_mood_visual_card
 from .llm import default_plan, detect_llm_status, discuss_with_producer, normalize_plan
+from .series import (
+    default_series_payload,
+    delete_series,
+    get_series,
+    list_series,
+    plan_defaults_from_series,
+    save_series,
+)
 
 SESSION_ID_RE = re.compile(r"^[a-f0-9]{8,32}$")
 
@@ -120,6 +128,10 @@ class AllSettingsRequest(BaseModel):
 class TestProviderRequest(BaseModel):
     section: str = Field(..., pattern="^(llm|audio|video)$")
     config: dict[str, Any] = Field(default_factory=dict)
+
+
+class SeriesSaveRequest(BaseModel):
+    series: dict[str, Any] = Field(default_factory=dict)
 
 
 def _session_path(session_id: str) -> Path:
@@ -216,6 +228,19 @@ def create_app() -> FastAPI:
             "llm": detect_llm_status(),
         }
 
+    def _build_bgm_catalog() -> list[dict[str, str]]:
+        catalog = list(BGM_CATALOG)
+        known = {item["src"] for item in catalog if item["src"]}
+        for item in list_library_assets():
+            if item["type"] == "audio" and item["src"] not in known:
+                catalog.append({
+                    "id": item["src"],
+                    "label": f"🎵 {item.get('name', 'Musik Unggahan')}",
+                    "src": item["src"],
+                    "mood": "Musik tema unggahan sendiri",
+                })
+        return catalog
+
     @app.get("/api/studio/bootstrap")
     def bootstrap():
         settings = load_ai_settings()
@@ -228,8 +253,10 @@ def create_app() -> FastAPI:
             "moods": list(MOOD_PRESETS.values()),
             "paces": list(PACE_PRESETS.values()),
             "dialects": DIALECT_CHOICES,
-            "bgm_catalog": BGM_CATALOG,
+            "bgm_catalog": _build_bgm_catalog(),
             "voices": voices,
+            "series": list_series(),
+            "default_series": default_series_payload(),
             "llm": detect_llm_status(),
             "external": {
                 "audio_enabled": settings["audio"]["provider"] != "local",
@@ -494,6 +521,34 @@ def create_app() -> FastAPI:
         if path.is_file():
             path.unlink()
         return {"ok": True}
+
+    @app.get("/api/studio/series")
+    def api_list_series():
+        return {"ok": True, "series": list_series(), "default_series": default_series_payload()}
+
+    @app.get("/api/studio/series/{series_id}")
+    def api_get_series(series_id: str):
+        item = get_series(series_id)
+        if not item:
+            raise HTTPException(status_code=404, detail="Serial projek tidak ditemukan.")
+        return {"ok": True, "series": item, "plan_defaults": plan_defaults_from_series(item)}
+
+    @app.post("/api/studio/series")
+    def api_save_series(req: SeriesSaveRequest):
+        try:
+            saved = save_series(req.series)
+            return {"ok": True, "series": saved, "plan_defaults": plan_defaults_from_series(saved)}
+        except ValueError as exc:
+            raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+    @app.delete("/api/studio/series/{series_id}")
+    def api_delete_series(series_id: str):
+        try:
+            if not delete_series(series_id):
+                raise HTTPException(status_code=404, detail="Serial projek tidak ditemukan.")
+            return {"ok": True}
+        except ValueError as exc:
+            raise HTTPException(status_code=400, detail=str(exc)) from exc
 
     @app.get("/api/studio/settings")
     def get_all_settings():

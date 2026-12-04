@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>ARKUS Studio — Diskusi Bareng Kus hingga Video Jadi</title>
   <link rel="icon" type="image/png" href="/static/arkus-logo.png">
-  <link rel="stylesheet" href="/static/style.css?v=3">
+  <link rel="stylesheet" href="/static/style.css?v=5">
 </head>
 <body>
   <header class="topbar">
@@ -13,32 +13,52 @@
       <img class="brand-logo" src="/static/arkus-logo.png" alt="Logo ARKUS">
       <div>
         <h1>ARKUS <span>Studio</span></h1>
-        <p>Diskusi ide, dialog &amp; shotlist bareng Kus — video &amp; suara jadi otomatis</p>
+        <p>Buat brief serial, diskusi bareng Kus, video &amp; suara jadi otomatis</p>
       </div>
     </div>
+
+    <nav class="page-switcher" aria-label="Halaman utama">
+      <button class="page-tab active" data-page="studio" type="button">🎬 Studio Episode</button>
+      <button class="page-tab" data-page="series" type="button">📁 Brief &amp; Properti Serial</button>
+    </nav>
+
     <div class="top-actions">
-      <span class="status-pill" id="llmStatusPill">Memuat asisten…</span>
-      <button class="btn ghost" id="newProjectBtn" type="button">+ Proyek Baru</button>
-      <button class="btn ghost" id="historyBtn" type="button">Riwayat</button>
-      <button class="btn ghost" id="aiSettingsBtn" type="button">Pengaturan AI</button>
+      <span class="status-pill" id="llmStatusPill">Memuat…</span>
+      <button class="btn ghost small" id="newProjectBtn" type="button">+ Episode Baru</button>
+      <button class="btn ghost small" id="historyBtn" type="button">Riwayat</button>
+      <button class="btn ghost small" id="aiSettingsBtn" type="button">Pengaturan AI</button>
     </div>
   </header>
 
-  <main class="workspace">
-    <!-- KIRI: DISKUSI IDE DENGAN AI -->
-    <section class="pane chat-pane" aria-label="Diskusi dengan AI Produser">
-      <div class="pane-head">
+  <!-- HALAMAN 1: STUDIO EPISODE -->
+  <main class="workspace page-view active" id="page-studio">
+    <!-- KIRI: DISKUSI IDE DENGAN KUS -->
+    <section class="pane chat-pane" aria-label="Diskusi dengan Kus">
+      <div class="pane-head pane-head-row">
         <div>
           <span class="kicker">LANGKAH 1 · DISKUSI BARENG KUS</span>
           <h2>Ngobrol dengan ARKUS (Kus)</h2>
         </div>
+        <div class="series-picker-inline">
+          <label class="sr-only" for="activeSeriesSelect">Serial projek aktif</label>
+          <select id="activeSeriesSelect" title="Pilih serial projek"></select>
+          <button class="btn ghost small" id="gotoSeriesBtn" type="button" title="Atur brief & properti serial">Atur Brief</button>
+        </div>
+      </div>
+
+      <div class="series-banner" id="activeSeriesBanner" hidden>
+        <span id="activeSeriesSummary"></span>
       </div>
 
       <div class="chat-stream" id="chatStream">
         <div class="welcome-box" id="welcomeBox">
           <h3>Hai! Saya ARKUS — panggil saja Kus.</h3>
-          <p>Ceritakan ide videomu ke Kus! Kita bisa bahas konsep, dialog, urutan shotlist, sampai suasananya. Coba pilih contoh di bawah atau ketik langsung:</p>
+          <p id="welcomeHint">Ceritakan ide episode atau videomu ke Kus! Kita bahas konsep, dialog, urutan shotlist, sampai suasananya. Pilih contoh di bawah atau ketik langsung:</p>
           <div class="starter-grid">
+            <button class="starter-card" type="button" data-prompt="Buatkan episode tentang cara ngobrol santai dengan anak remaja tanpa emosi">
+              <strong>🎙️ Episode Parenting Santai</strong>
+              <span>Cocok untuk podcast keluarga</span>
+            </button>
             <button class="starter-card" type="button" data-prompt="Buatkan video TikTok promosi kedai kopi hangat kekinian, suasana sinematik santai">
               <strong>☕ Promo Kedai Kopi</strong>
               <span>Format tegak · Suasana hangat</span>
@@ -50,10 +70,6 @@
             <button class="starter-card" type="button" data-prompt="Buatkan video cerita kuliner dan wisata Sumatera Barat pakai logat Minang Padang yang hangat">
               <strong>🏔️ Cerita Budaya Minang</strong>
               <span>Dialek Minang · Suasana alami</span>
-            </button>
-            <button class="starter-card" type="button" data-prompt="Buat video pengumuman singkat rilis produk baru dengan gaya berita tegas dan cepat">
-              <strong>📣 Info Rilis Produk</strong>
-              <span>Gaya berita · Tempo cepat</span>
             </button>
           </div>
         </div>
@@ -67,7 +83,7 @@
       </div>
 
       <form class="chat-composer" id="chatForm">
-        <textarea id="chatInput" rows="2" placeholder="Ceritakan idemu ke Kus, atau minta ubah dialog, shotlist, suasana…"></textarea>
+        <textarea id="chatInput" rows="2" placeholder="Ceritakan topik episode atau idemu ke Kus…"></textarea>
         <button class="btn primary" id="sendChatBtn" type="submit">Kirim</button>
       </form>
     </section>
@@ -90,13 +106,13 @@
       <!-- TAB 1: KONSEP, SUASANA & SHOTLIST -->
       <div class="board-panel active" id="panel-plan">
         <div class="empty-plan" id="emptyPlanHint">
-          <p>Mulai ngobrol di sebelah kiri — konsep video, pilihan suasana, dialog, dan shotlist akan otomatis muncul di sini.</p>
+          <p>Mulai ngobrol dengan Kus di sebelah kiri — konsep episode, dialog, dan shotlist akan otomatis muncul di sini.</p>
         </div>
 
         <div id="planContent" hidden>
           <div class="card">
             <label class="field">
-              <span>Judul Video</span>
+              <span>Judul Video / Episode</span>
               <input id="planTitle" type="text" maxlength="100" placeholder="Judul video">
             </label>
             <label class="field">
@@ -172,7 +188,7 @@
       <!-- TAB 3: HASIL VIDEO -->
       <div class="board-panel" id="panel-output">
         <div class="empty-plan" id="outputEmpty">
-          <p>Belum ada video yang dirender di proyek ini. Lengkapi bahan lalu tekan <strong>Buat Video Sekarang</strong>.</p>
+          <p>Belum ada video yang dirender di episode ini. Lengkapi bahan lalu tekan <strong>Buat Video Sekarang</strong>.</p>
         </div>
 
         <div class="card" id="progressCard" hidden>
@@ -204,12 +220,175 @@
     </section>
   </main>
 
+  <!-- HALAMAN 2: BRIEF & PROPERTI SERIAL (REUSABLE SERIES KIT) -->
+  <main class="series-workspace page-view" id="page-series">
+    <aside class="pane series-sidebar">
+      <div class="pane-head pane-head-row">
+        <div>
+          <span class="kicker">SERIAL PROJEK</span>
+          <h2>Daftar Serial</h2>
+        </div>
+        <button class="btn primary small" id="newSeriesBtn" type="button">+ Serial Baru</button>
+      </div>
+      <div class="series-list" id="seriesList"></div>
+    </aside>
+
+    <section class="pane series-editor-pane">
+      <div class="pane-head pane-head-row">
+        <div>
+          <span class="kicker">DIPAKAI BERULANG-ULANG DI SETIAP EPISODE</span>
+          <h2 id="seriesEditorHeading">Brief &amp; Properti Serial</h2>
+        </div>
+        <div class="btn-row">
+          <button class="btn ghost small danger" id="deleteSeriesBtn" type="button">Hapus Serial</button>
+          <button class="btn primary" id="useSeriesNowBtn" type="button">Pakai untuk Episode Baru →</button>
+        </div>
+      </div>
+
+      <form class="series-form" id="seriesForm">
+        <div class="series-grid">
+          <!-- KOLOM KIRI: BRIEF ACARA -->
+          <div class="card">
+            <h3>1. Brief &amp; Identitas Acara</h3>
+            <p class="muted">Panduan ini otomatis diingat oleh Kus setiap kali kamu membuat episode baru di serial ini.</p>
+            <label class="field">
+              <span>Nama Serial / Projek</span>
+              <input id="seriesName" type="text" maxlength="80" placeholder="Contoh: ARKUS Keluarga Podcast" required>
+            </label>
+            <label class="field">
+              <span>Brief &amp; Konsep Acara</span>
+              <textarea id="seriesBrief" rows="3" maxlength="800" placeholder="Ceritakan fokus pembahasan, nilai acara, dan ciri khas serial ini..."></textarea>
+            </label>
+            <div class="grid-2">
+              <label class="field">
+                <span>Target Penonton</span>
+                <input id="seriesAudience" type="text" maxlength="160" placeholder="Contoh: Keluarga muda Indonesia">
+              </label>
+              <label class="field">
+                <span>Gaya Pembawaan / Nada</span>
+                <input id="seriesTone" type="text" maxlength="160" placeholder="Contoh: Hangat, akrab, santai">
+              </label>
+            </div>
+            <label class="field">
+              <span>Label / Nama Brand di Layar (Opsional)</span>
+              <input id="seriesBrandName" type="text" maxlength="80" placeholder="Contoh: ARKUS Keluarga">
+            </label>
+            <label class="field">
+              <span>Kalimat Pembuka Khas (Opsional)</span>
+              <input id="seriesOpening" type="text" maxlength="240" placeholder="Contoh: Selamat datang kembali di ARKUS Keluarga Podcast.">
+            </label>
+            <label class="field">
+              <span>Kalimat Penutup Khas (Opsional)</span>
+              <input id="seriesClosing" type="text" maxlength="240" placeholder="Contoh: Terima kasih sudah menyimak, sampai jumpa di episode berikutnya!">
+            </label>
+          </div>
+
+          <!-- KOLOM KANAN: PROPERTI TETAP -->
+          <div class="card">
+            <h3>2. Properti Tetap (Reusable Assets)</h3>
+            <p class="muted">Pengaturan visual, suara, musik, logo, dan sampul di bawah akan otomatis terpasang di setiap episode baru.</p>
+
+            <div class="setting-group">
+              <span class="group-label">Bentuk Video Default</span>
+              <div class="pill-row" id="seriesFormatPills"></div>
+            </div>
+
+            <div class="setting-group">
+              <span class="group-label">Suasana &amp; Warna Default</span>
+              <div class="pill-row" id="seriesMoodPills"></div>
+            </div>
+
+            <div class="grid-2">
+              <label class="field">
+                <span>Tempo Default</span>
+                <select id="seriesPace"></select>
+              </label>
+              <label class="field">
+                <span>Bahasa / Logat Default</span>
+                <select id="seriesDialect"></select>
+              </label>
+            </div>
+
+            <label class="field">
+              <span>Suara Host / Narator Tetap</span>
+              <select id="seriesVoice"></select>
+            </label>
+
+            <label class="field">
+              <span>Musik Tema / BGM Tetap</span>
+              <div class="inline-select-row">
+                <select id="seriesBgm"></select>
+                <button class="btn ghost small" id="previewSeriesBgmBtn" type="button" title="Dengar musik">▶</button>
+                <label class="btn ghost small" title="Unggah musik tema sendiri">
+                  📁 Unggah Musik
+                  <input id="uploadSeriesBgmInput" type="file" accept="audio/wav,audio/mpeg,audio/mp4,audio/aac,audio/flac" hidden>
+                </label>
+              </div>
+            </label>
+
+            <div class="reusable-assets-grid">
+              <div class="asset-slot">
+                <div class="asset-slot-info">
+                  <strong>Logo Acara (Pojok Atas)</strong>
+                  <small id="seriesLogoLabel">Belum dipasang</small>
+                </div>
+                <div class="btn-row">
+                  <img class="slot-thumb" id="seriesLogoThumb" hidden alt="Logo acara">
+                  <label class="btn small">
+                    📁 Unggah Logo
+                    <input id="uploadSeriesLogoInput" type="file" accept="image/png,image/jpeg,image/webp" hidden>
+                  </label>
+                  <button class="btn ghost small" id="clearSeriesLogoBtn" type="button" hidden>Hapus</button>
+                </div>
+              </div>
+
+              <div class="asset-slot">
+                <div class="asset-slot-info">
+                  <strong>Visual Pembuka / Sampul Tetap</strong>
+                  <small id="seriesCoverLabel">Belum dipasang</small>
+                </div>
+                <div class="btn-row">
+                  <img class="slot-thumb" id="seriesCoverThumb" hidden alt="Sampul pembuka">
+                  <label class="btn small">
+                    📁 Unggah Sampul
+                    <input id="uploadSeriesCoverInput" type="file" accept="image/png,image/jpeg,image/webp,video/mp4,video/quicktime,video/webm" hidden>
+                  </label>
+                  <button class="btn ghost small" id="clearSeriesCoverBtn" type="button" hidden>Hapus</button>
+                </div>
+              </div>
+
+              <div class="asset-slot">
+                <div class="asset-slot-info">
+                  <strong>Visual Penutup Tetap</strong>
+                  <small id="seriesClosingLabel">Belum dipasang</small>
+                </div>
+                <div class="btn-row">
+                  <img class="slot-thumb" id="seriesClosingThumb" hidden alt="Visual penutup">
+                  <label class="btn small">
+                    📁 Unggah Penutup
+                    <input id="uploadSeriesClosingInput" type="file" accept="image/png,image/jpeg,image/webp,video/mp4,video/quicktime,video/webm" hidden>
+                  </label>
+                  <button class="btn ghost small" id="clearSeriesClosingBtn" type="button" hidden>Hapus</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="series-save-bar">
+          <span class="muted" id="seriesSaveStatus"></span>
+          <button class="btn primary" id="saveSeriesBtn" type="submit">💾 Simpan Brief &amp; Properti Serial</button>
+        </div>
+      </form>
+    </section>
+  </main>
+
   <audio id="auditionPlayer" hidden></audio>
 
   <!-- MODAL: RIWAYAT PROYEK -->
   <dialog class="modal" id="historyModal">
     <div class="modal-head">
-      <h3>Riwayat Proyek Tersimpan</h3>
+      <h3>Riwayat Episode Tersimpan</h3>
       <button class="btn ghost small" id="closeHistoryBtn" type="button">Tutup</button>
     </div>
     <div class="modal-body" id="historyList"></div>
@@ -344,6 +523,6 @@
     </form>
   </dialog>
 
-  <script src="/static/app.js?v=4"></script>
+  <script src="/static/app.js?v=5"></script>
 </body>
 </html>

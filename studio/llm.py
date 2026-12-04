@@ -17,6 +17,7 @@ from urllib.request import ProxyHandler, Request, build_opener
 from engine.script_visuals import scene_visual
 
 from .config import DIALECT_CHOICES, FORMAT_PRESETS, MOOD_PRESETS, PACE_PRESETS, load_llm_config
+from .series import get_series
 
 VALID_FORMATS = set(FORMAT_PRESETS)
 VALID_MOODS = set(MOOD_PRESETS)
@@ -27,6 +28,8 @@ VALID_ROLES = {"hook", "story", "highlight", "cta"}
 
 def default_plan() -> dict[str, Any]:
     return {
+        "series_id": "",
+        "series_name": "",
         "title": "Proyek Video Baru",
         "concept": "",
         "audience": "Umum / Media Sosial",
@@ -37,6 +40,7 @@ def default_plan() -> dict[str, Any]:
         "dialect": "id",
         "bgm": "auto",
         "brand_name": "",
+        "logo_src": "",
         "is_promo": False,
         "shots": [],
     }
@@ -72,6 +76,12 @@ def normalize_plan(raw: dict[str, Any] | None, fallback: dict[str, Any] | None =
         return base
 
     out = dict(base)
+    if isinstance(raw.get("series_id"), str):
+        out["series_id"] = raw["series_id"].strip()[:40]
+    if isinstance(raw.get("series_name"), str):
+        out["series_name"] = " ".join(raw["series_name"].split())[:80]
+    if isinstance(raw.get("logo_src"), str):
+        out["logo_src"] = raw["logo_src"].strip()[:150]
     if isinstance(raw.get("title"), str) and raw["title"].strip():
         out["title"] = " ".join(raw["title"].split())[:100]
     if isinstance(raw.get("concept"), str):
@@ -124,9 +134,29 @@ def normalize_plan(raw: dict[str, Any] | None, fallback: dict[str, Any] | None =
             shots.append(shot)
         out["shots"] = shots
 
-    # Try auto-matching local assets for shots that do not have an asset yet
-    for shot in out["shots"]:
+    # Try auto-matching local assets or applying reusable series assets for shots without an asset yet
+    active_series = get_series(out["series_id"]) if out.get("series_id") else None
+    if active_series:
+        if not out.get("series_name"):
+            out["series_name"] = active_series.get("name", "")
+        if not out.get("logo_src") and active_series.get("logo_src"):
+            out["logo_src"] = active_series["logo_src"]
+        if not out.get("brand_name") and active_series.get("brand_name"):
+            out["brand_name"] = active_series["brand_name"]
+
+    for idx, shot in enumerate(out["shots"]):
         if not shot["asset_src"] and shot["visual_mode"] == "auto_match":
+            if active_series:
+                if (shot.get("role") == "hook" or idx == 0) and active_series.get("cover_src"):
+                    shot["asset_src"] = active_series["cover_src"]
+                    shot["asset_kind"] = active_series.get("cover_kind") or "image"
+                    shot["visual_mode"] = "asset"
+                    continue
+                if (shot.get("role") == "cta" or idx == len(out["shots"]) - 1) and active_series.get("closing_src"):
+                    shot["asset_src"] = active_series["closing_src"]
+                    shot["asset_kind"] = active_series.get("closing_kind") or "image"
+                    shot["visual_mode"] = "asset"
+                    continue
             src, kind = scene_visual(out["title"], shot["title"], f"{shot['dialogue']} {shot['visual_description']}")
             if src and kind:
                 shot["asset_src"] = src
@@ -289,12 +319,31 @@ def _read_http_error(exc: HTTPError) -> str:
     return f"HTTP {exc.code}: {exc.reason}"
 
 
+def _series_prompt_context(current_plan: dict[str, Any]) -> str:
+    sid = current_plan.get("series_id", "")
+    if not sid:
+        return ""
+    s = get_series(sid)
+    if not s:
+        return ""
+    return (
+        f"\nBrief Serial Aktif ({s['name']}):\n"
+        f"- Deskripsi serial: {s.get('brief', '-')}\n"
+        f"- Gaya & nada acara: {s.get('tone', '-')}\n"
+        f"- Target penonton: {s.get('audience', '-')}\n"
+        f"- Kalimat pembuka khas: {s.get('opening_phrase', '-')}\n"
+        f"- Kalimat penutup khas: {s.get('closing_phrase', '-')}\n"
+        f"Pertahankan format ({s.get('format')}), suasana ({s.get('mood')}), tempo ({s.get('pace')}), "
+        f"suara ({s.get('voice_id')}), dialek ({s.get('dialect')}), dan BGM ({s.get('bgm')}) kecuali user meminta diubah.\n"
+    )
+
+
 def _call_openai_compat(cfg: dict[str, Any], model: str, history: list[dict[str, str]], message: str, current_plan: dict[str, Any]) -> tuple[str, dict[str, Any] | None]:
     base = _normalize_openai_base(cfg.get("base_url", ""))
     if not base:
         raise ValueError("Alamat server LLM belum diisi.")
     url = f"{base}/chat/completions"
-    messages = [{"role": "system", "content": SYSTEM_PROMPT}]
+    messages = [{"role": "system", "content": SYSTEM_PROMPT + _series_prompt_context(current_plan)}]
     for item in history[-8:]:
         if item.get("role") in {"user", "assistant"} and item.get("content"):
             messages.append({"role": item["role"], "content": item["content"]})
@@ -341,7 +390,7 @@ def _call_gemini(cfg: dict[str, Any], history: list[dict[str, str]], message: st
         }],
     })
     body = json.dumps({
-        "systemInstruction": {"parts": [{"text": SYSTEM_PROMPT}]},
+        "systemInstruction": {"parts": [{"text": SYSTEM_PROMPT + _series_prompt_context(current_plan)}]},
         "contents": contents,
         "generationConfig": {"temperature": 0.7},
     }).encode("utf-8")
@@ -751,16 +800,41 @@ def _builtin_producer_turn(message: str, current_plan: dict[str, Any]) -> tuple[
         )
 
     # Otherwise treat as a new video idea or full concept brainstorm
+    active_series = get_series(plan.get("series_id", "")) if plan.get("series_id") else None
     profile = _detect_topic_profile(message)
     subject = _extract_subject(message)
     kw = _extract_keywords(message, profile["category"])
-    plan["title"] = subject[:70] if subject != "Cerita Pilihan Anda" else "Konsep Video Kreatif"
-    plan["concept"] = f"Video {FORMAT_PRESETS[plan['format']]['label'].lower()} bertema {subject} dengan pendekatan yang ringkas dan memikat."
-    plan["audience"] = profile["audience"]
-    plan["mood"] = profile["mood"]
-    plan["is_promo"] = profile["is_promo"]
+    if active_series:
+        plan["title"] = f"{active_series['name']} — {subject[:55]}" if subject != "Cerita Pilihan Anda" else f"{active_series['name']} — Episode Baru"
+        plan["concept"] = (
+            f"Episode bertema {subject} untuk serial {active_series['name']}. "
+            f"{active_series.get('brief', '')}"
+        ).strip()[:400]
+        plan["audience"] = active_series.get("audience") or profile["audience"]
+        plan["format"] = active_series.get("format", plan["format"])
+        plan["mood"] = active_series.get("mood", plan["mood"])
+        plan["pace"] = active_series.get("pace", plan["pace"])
+        plan["voice_id"] = active_series.get("voice_id", plan["voice_id"])
+        plan["dialect"] = active_series.get("dialect", plan["dialect"])
+        plan["bgm"] = active_series.get("bgm", plan["bgm"])
+        plan["brand_name"] = active_series.get("brand_name") or active_series.get("name", "")
+        plan["logo_src"] = active_series.get("logo_src", "")
+    else:
+        plan["title"] = subject[:70] if subject != "Cerita Pilihan Anda" else "Konsep Video Kreatif"
+        plan["concept"] = f"Video {FORMAT_PRESETS[plan['format']]['label'].lower()} bertema {subject} dengan pendekatan yang ringkas dan memikat."
+        plan["audience"] = profile["audience"]
+        plan["mood"] = profile["mood"]
+        plan["is_promo"] = profile["is_promo"]
     _apply_preference_nudges(plan, message)
-    plan["shots"] = _build_draft_shots(subject, profile, kw, message)
+    shots = _build_draft_shots(subject, profile, kw, message)
+    if active_series and shots:
+        opening = (active_series.get("opening_phrase") or "").strip()
+        closing = (active_series.get("closing_phrase") or "").strip()
+        if opening:
+            shots[0]["dialogue"] = f"{opening} {shots[0]['dialogue']}".strip()[:600]
+        if closing:
+            shots[-1]["dialogue"] = f"{shots[-1]['dialogue']} {closing}".strip()[:600]
+    plan["shots"] = shots
     plan = normalize_plan(plan)
 
     mood_label = MOOD_PRESETS[plan["mood"]]["label"]

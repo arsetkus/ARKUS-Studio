@@ -1,10 +1,12 @@
-/* ARKUS Creative Studio Frontend */
+/* ARKUS Studio Frontend (Episode Workspace + Brief & Properti Serial) */
 const state = {
   bootstrap: null,
   sessionId: null,
   history: [],
   plan: null,
   gaps: null,
+  seriesList: [],
+  editingSeries: null,
   activeJobId: null,
   pollTimer: null,
   recorder: null,
@@ -35,6 +37,15 @@ function formatSimpleMarkdown(text) {
   return safe.replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
 }
 
+function switchPage(pageName) {
+  document.querySelectorAll(".page-tab").forEach((btn) => {
+    btn.classList.toggle("active", btn.dataset.page === pageName);
+  });
+  document.querySelectorAll(".page-view").forEach((view) => {
+    view.classList.toggle("active", view.id === `page-${pageName}`);
+  });
+}
+
 function switchTab(tabName) {
   document.querySelectorAll(".board-tab").forEach((btn) => {
     btn.classList.toggle("active", btn.dataset.tab === tabName);
@@ -42,6 +53,26 @@ function switchTab(tabName) {
   document.querySelectorAll(".board-panel").forEach((panel) => {
     panel.classList.toggle("active", panel.id === `panel-${tabName}`);
   });
+}
+
+function renderActiveSeriesBanner() {
+  const sel = $("#activeSeriesSelect");
+  const banner = $("#activeSeriesBanner");
+  const sid = state.plan?.series_id || "";
+  if ([...sel.options].some((o) => o.value === sid)) {
+    sel.value = sid;
+  }
+  const found = state.seriesList.find((s) => s.series_id === sid);
+  if (found) {
+    banner.hidden = false;
+    const fmt = state.bootstrap.formats.find((f) => f.id === found.format)?.label || found.format;
+    const mood = state.bootstrap.moods.find((m) => m.id === found.mood)?.label || found.mood;
+    $("#activeSeriesSummary").textContent = `📌 Serial aktif: ${found.name} (${fmt} · ${mood})`;
+    $("#welcomeHint").textContent = `Serial "${found.name}" sedang aktif! Ceritakan topik episode barumu ke Kus — gaya bahasa, suara, musik, dan properti tetap serial otomatis diterapkan.`;
+  } else {
+    banner.hidden = true;
+    $("#welcomeHint").textContent = "Ceritakan ide episode atau videomu ke Kus! Kita bahas konsep, dialog, urutan shotlist, sampai suasananya. Pilih contoh di bawah atau ketik langsung:";
+  }
 }
 
 function renderChat() {
@@ -79,8 +110,26 @@ async function refreshGaps() {
   renderMaterials();
 }
 
+function renderPillSelector(container, items, selectedId, onPick, withSwatch = false) {
+  container.innerHTML = "";
+  for (const item of items) {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = `choice-pill ${selectedId === item.id ? "selected" : ""}`;
+    if (withSwatch && item.accent) {
+      btn.innerHTML = `<span class="swatch" style="background:${item.accent}"></span>${escapeHtml(item.label)}`;
+    } else {
+      btn.textContent = item.label;
+    }
+    btn.title = item.description || item.hint || "";
+    btn.onclick = () => onPick(item.id);
+    container.appendChild(btn);
+  }
+}
+
 function renderPlan() {
   const plan = state.plan;
+  renderActiveSeriesBanner();
   const hasShots = plan && Array.isArray(plan.shots) && plan.shots.length > 0;
   $("#emptyPlanHint").hidden = hasShots;
   $("#planContent").hidden = !hasShots;
@@ -92,59 +141,40 @@ function renderPlan() {
   $("#planTitle").value = plan.title || "";
   $("#planConcept").value = plan.concept || "";
   $("#paceSelect").value = plan.pace || "normal";
-  $("#bgmSelect").value = plan.bgm || "auto";
+  if ([...$("#bgmSelect").options].some((o) => o.value === (plan.bgm || "auto"))) {
+    $("#bgmSelect").value = plan.bgm || "auto";
+  }
   $("#dialectSelect").value = plan.dialect || "id";
 
-  // Ensure voiceSelect has current value even if it's voice-clone-needed
   const voiceSel = $("#voiceSelect");
   if ([...voiceSel.options].some((o) => o.value === plan.voice_id)) {
     voiceSel.value = plan.voice_id;
   }
 
-  // Format pills
-  const fmtWrap = $("#formatPills");
-  fmtWrap.innerHTML = "";
-  for (const fmt of state.bootstrap.formats) {
-    const btn = document.createElement("button");
-    btn.type = "button";
-    btn.className = `choice-pill ${plan.format === fmt.id ? "selected" : ""}`;
-    btn.textContent = fmt.label;
-    btn.title = fmt.hint;
-    btn.onclick = () => {
-      state.plan.format = fmt.id;
+  renderPillSelector($("#formatPills"), state.bootstrap.formats, plan.format, (id) => {
+    state.plan.format = id;
+    refreshGaps();
+  });
+  renderPillSelector(
+    $("#moodPills"),
+    state.bootstrap.moods,
+    plan.mood,
+    (id) => {
+      state.plan.mood = id;
       refreshGaps();
-    };
-    fmtWrap.appendChild(btn);
-  }
+    },
+    true
+  );
 
-  // Mood pills
-  const moodWrap = $("#moodPills");
-  moodWrap.innerHTML = "";
-  for (const mood of state.bootstrap.moods) {
-    const btn = document.createElement("button");
-    btn.type = "button";
-    btn.className = `choice-pill ${plan.mood === mood.id ? "selected" : ""}`;
-    btn.innerHTML = `<span class="swatch" style="background:${mood.accent}"></span>${escapeHtml(mood.label)}`;
-    btn.title = mood.description;
-    btn.onclick = () => {
-      state.plan.mood = mood.id;
-      refreshGaps();
-    };
-    moodWrap.appendChild(btn);
-  }
-
-  // Shots list
   $("#shotCount").textContent = String(plan.shots.length);
   const shotsWrap = $("#shotsList");
   shotsWrap.innerHTML = "";
-
   const roleLabels = { hook: "Pembuka", story: "Isi Cerita", highlight: "Highlight", cta: "Penutup" };
 
   plan.shots.forEach((shot, idx) => {
     const hasVisual = Boolean(shot.asset_src) || shot.visual_mode === "text_only";
     const card = document.createElement("div");
     card.className = "shot-card";
-
     const thumbHtml = shot.asset_src
       ? `<img class="shot-thumb" src="/api/studio/assets/thumbnail?src=${encodeURIComponent(shot.asset_src)}" alt="Preview shot ${idx + 1}" onerror="this.style.display='none'">`
       : "";
@@ -233,7 +263,6 @@ function renderPlan() {
     shotsWrap.appendChild(card);
   });
 
-  // Update CTA & badge
   const blocking = state.gaps ? state.gaps.blocking_count : 0;
   const badge = $("#gapBadge");
   badge.hidden = false;
@@ -261,7 +290,7 @@ function renderMaterials() {
 
   if (!gapsData || !state.plan || !state.plan.shots.length) {
     summaryEl.className = "status-banner";
-    summaryEl.textContent = "Mulai diskusi ide dengan AI terlebih dahulu agar daftar kebutuhan bahan muncul di sini.";
+    summaryEl.textContent = "Mulai diskusi ide dengan Kus terlebih dahulu agar daftar kebutuhan bahan muncul di sini.";
     readySection.hidden = true;
     cta.hidden = true;
     return;
@@ -283,18 +312,12 @@ function renderMaterials() {
   }
 
   for (const gap of gapsData.gaps) {
-    if (gap.kind === "shot_visual") {
-      container.appendChild(buildShotVisualGapCard(gap));
-    } else if (gap.kind === "voice_profile") {
-      container.appendChild(buildVoiceProfileGapCard(gap));
-    } else if (gap.kind === "voice_unavailable") {
-      container.appendChild(buildVoiceUnavailableGapCard(gap));
-    } else if (gap.kind === "brand_info") {
-      container.appendChild(buildBrandGapCard(gap));
-    }
+    if (gap.kind === "shot_visual") container.appendChild(buildShotVisualGapCard(gap));
+    else if (gap.kind === "voice_profile") container.appendChild(buildVoiceProfileGapCard(gap));
+    else if (gap.kind === "voice_unavailable") container.appendChild(buildVoiceUnavailableGapCard(gap));
+    else if (gap.kind === "brand_info") container.appendChild(buildBrandGapCard(gap));
   }
 
-  // Show already-attached shots so user can always swap them easily
   const readyShots = state.plan.shots.filter((s) => s.asset_src || s.visual_mode === "text_only");
   readySection.hidden = readyShots.length === 0;
   readyShots.forEach((shot) => {
@@ -346,7 +369,6 @@ function buildShotVisualGapCard(gap) {
     </div>
   `;
 
-  // Local suggestions if available
   if (gap.local_suggestions && gap.local_suggestions.length) {
     const sugRow = document.createElement("div");
     sugRow.className = "btn-row";
@@ -367,7 +389,6 @@ function buildShotVisualGapCard(gap) {
     card.appendChild(sugRow);
   }
 
-  // Upload handler
   card.querySelector('input[type="file"]').addEventListener("change", async (e) => {
     const file = e.target.files?.[0];
     if (!file) return;
@@ -385,7 +406,6 @@ function buildShotVisualGapCard(gap) {
     }
   });
 
-  // External AI visual/video generator handler
   const extBtn = card.querySelector('[data-act="ext-visual"]');
   if (extBtn) {
     extBtn.onclick = async () => {
@@ -416,7 +436,6 @@ function buildShotVisualGapCard(gap) {
     };
   }
 
-  // Auto visual card handler
   card.querySelector('[data-act="auto-card"]').onclick = async (e) => {
     const btn = e.currentTarget;
     btn.disabled = true;
@@ -444,13 +463,11 @@ function buildShotVisualGapCard(gap) {
     }
   };
 
-  // Text-only handler
   card.querySelector('[data-act="text-only"]').onclick = () => {
     shot.visual_mode = "text_only";
     refreshGaps();
   };
 
-  // Wikimedia Commons search box
   const commonsBox = card.querySelector(".commons-box");
   const commonsGrid = card.querySelector(".commons-grid");
   const searchInput = commonsBox.querySelector("input");
@@ -497,9 +514,7 @@ function buildShotVisualGapCard(gap) {
 
   card.querySelector('[data-act="commons"]').onclick = () => {
     commonsBox.hidden = !commonsBox.hidden;
-    if (!commonsBox.hidden && !commonsGrid.children.length) {
-      runSearch();
-    }
+    if (!commonsBox.hidden && !commonsGrid.children.length) runSearch();
   };
   card.querySelector('[data-act="run-search"]').onclick = runSearch;
 
@@ -559,7 +574,7 @@ function buildVoiceProfileGapCard(gap) {
     fd.append("audio", blob, filename);
     try {
       const res = await api("/api/studio/voice/profile", { method: "POST", body: fd });
-      await reloadBootstrapVoices();
+      await reloadBootstrap();
       state.plan.voice_id = res.voice_id;
       await refreshGaps();
     } catch (err) {
@@ -607,11 +622,7 @@ function buildVoiceProfileGapCard(gap) {
 function buildVoiceUnavailableGapCard(gap) {
   const card = document.createElement("div");
   card.className = "gap-card";
-  card.innerHTML = `
-    <h4>${escapeHtml(gap.title)}</h4>
-    <p>${escapeHtml(gap.description)}</p>
-    <div class="btn-row"></div>
-  `;
+  card.innerHTML = `<h4>${escapeHtml(gap.title)}</h4><p>${escapeHtml(gap.description)}</p><div class="btn-row"></div>`;
   const row = card.querySelector(".btn-row");
   (gap.available_voices || []).slice(0, 5).forEach((v) => {
     const btn = document.createElement("button");
@@ -645,6 +656,141 @@ function buildBrandGapCard(gap) {
   };
   return card;
 }
+
+/* ---------------- SERIES BRIEF & REUSABLE PROPERTIES PAGE ---------------- */
+
+function renderSeriesList() {
+  const wrap = $("#seriesList");
+  wrap.innerHTML = "";
+  if (!state.seriesList.length) {
+    wrap.innerHTML = `<p class="muted">Belum ada serial projek. Klik <strong>+ Serial Baru</strong> untuk mulai.</p>`;
+    return;
+  }
+  state.seriesList.forEach((s) => {
+    const item = document.createElement("button");
+    item.type = "button";
+    item.className = `series-item ${state.editingSeries?.series_id === s.series_id ? "selected" : ""}`;
+    const fmt = state.bootstrap.formats.find((f) => f.id === s.format)?.label || s.format;
+    const mood = state.bootstrap.moods.find((m) => m.id === s.mood)?.label || s.mood;
+    item.innerHTML = `
+      <strong>${escapeHtml(s.name)}</strong>
+      <small>${escapeHtml(fmt)} · ${escapeHtml(mood)}</small>
+    `;
+    item.onclick = () => loadSeriesIntoEditor(s);
+    wrap.appendChild(item);
+  });
+}
+
+function loadSeriesIntoEditor(seriesObj) {
+  state.editingSeries = structuredClone(seriesObj || state.bootstrap.default_series);
+  const s = state.editingSeries;
+  $("#seriesEditorHeading").textContent = s.series_id ? `Serial: ${s.name}` : "Buat Serial Baru";
+  $("#deleteSeriesBtn").hidden = !s.series_id;
+  $("#seriesSaveStatus").textContent = "";
+
+  $("#seriesName").value = s.name || "";
+  $("#seriesBrief").value = s.brief || "";
+  $("#seriesAudience").value = s.audience || "";
+  $("#seriesTone").value = s.tone || "";
+  $("#seriesBrandName").value = s.brand_name || "";
+  $("#seriesOpening").value = s.opening_phrase || "";
+  $("#seriesClosing").value = s.closing_phrase || "";
+  $("#seriesPace").value = s.pace || "normal";
+  $("#seriesDialect").value = s.dialect || "id";
+  if ([...$("#seriesVoice").options].some((o) => o.value === s.voice_id)) {
+    $("#seriesVoice").value = s.voice_id;
+  }
+  if ([...$("#seriesBgm").options].some((o) => o.value === (s.bgm || "auto"))) {
+    $("#seriesBgm").value = s.bgm || "auto";
+  }
+
+  renderSeriesPillsAndAssets();
+  renderSeriesList();
+}
+
+function renderSeriesPillsAndAssets() {
+  const s = state.editingSeries;
+  if (!s) return;
+  renderPillSelector($("#seriesFormatPills"), state.bootstrap.formats, s.format, (id) => {
+    s.format = id;
+    renderSeriesPillsAndAssets();
+  });
+  renderPillSelector(
+    $("#seriesMoodPills"),
+    state.bootstrap.moods,
+    s.mood,
+    (id) => {
+      s.mood = id;
+      renderSeriesPillsAndAssets();
+    },
+    true
+  );
+
+  // Reusable asset previews
+  const slots = [
+    { srcKey: "logo_src", labelEl: "#seriesLogoLabel", thumbEl: "#seriesLogoThumb", clearBtn: "#clearSeriesLogoBtn" },
+    { srcKey: "cover_src", labelEl: "#seriesCoverLabel", thumbEl: "#seriesCoverThumb", clearBtn: "#clearSeriesCoverBtn" },
+    { srcKey: "closing_src", labelEl: "#seriesClosingLabel", thumbEl: "#seriesClosingThumb", clearBtn: "#clearSeriesClosingBtn" },
+  ];
+  slots.forEach((slot) => {
+    const src = s[slot.srcKey] || "";
+    const thumb = $(slot.thumbEl);
+    const lbl = $(slot.labelEl);
+    const clr = $(slot.clearBtn);
+    if (src) {
+      lbl.textContent = src;
+      thumb.src = `/api/studio/assets/thumbnail?src=${encodeURIComponent(src)}`;
+      thumb.hidden = false;
+      clr.hidden = false;
+    } else {
+      lbl.textContent = "Belum dipasang";
+      thumb.hidden = true;
+      clr.hidden = true;
+    }
+  });
+}
+
+function collectSeriesForm() {
+  const s = state.editingSeries || structuredClone(state.bootstrap.default_series);
+  return {
+    ...s,
+    name: $("#seriesName").value.trim(),
+    brief: $("#seriesBrief").value.trim(),
+    audience: $("#seriesAudience").value.trim(),
+    tone: $("#seriesTone").value.trim(),
+    brand_name: $("#seriesBrandName").value.trim(),
+    opening_phrase: $("#seriesOpening").value.trim(),
+    closing_phrase: $("#seriesClosing").value.trim(),
+    pace: $("#seriesPace").value,
+    dialect: $("#seriesDialect").value,
+    voice_id: $("#seriesVoice").value,
+    bgm: $("#seriesBgm").value,
+  };
+}
+
+async function applySeriesToNewEpisode(seriesId) {
+  if (!seriesId) {
+    state.sessionId = null;
+    state.history = [];
+    state.plan = structuredClone(state.bootstrap.default_plan);
+    state.gaps = null;
+  } else {
+    const res = await api(`/api/studio/series/${encodeURIComponent(seriesId)}`);
+    state.sessionId = null;
+    state.history = [];
+    state.plan = res.plan_defaults;
+    state.gaps = null;
+  }
+  $("#resultCard").hidden = true;
+  $("#progressCard").hidden = true;
+  $("#outputEmpty").hidden = false;
+  switchTab("plan");
+  renderChat();
+  renderPlan();
+  renderMaterials();
+}
+
+/* ---------------- PRODUCTION & CHAT ---------------- */
 
 async function startProduction(preview) {
   if (!state.plan) return;
@@ -684,8 +830,7 @@ async function pollJob() {
     if (job.status === "completed") {
       $("#progressCard").hidden = true;
       $("#resultCard").hidden = false;
-      const dur = job.duration_sec ? `${job.duration_sec.toFixed(1)} detik` : "";
-      $("#resultMeta").textContent = dur;
+      $("#resultMeta").textContent = job.duration_sec ? `${job.duration_sec.toFixed(1)} detik` : "";
       $("#resultVideo").src = `${job.output_url}?t=${Date.now()}`;
       $("#downloadVideoBtn").href = `${job.output_url}?download=1`;
       state.activeJobId = null;
@@ -742,38 +887,60 @@ async function sendChatMessage(message) {
   }
 }
 
-function renderVoiceOptions(bootData) {
-  const voiceSel = $("#voiceSelect");
-  const options = (bootData.voices || []).map((v) => `<option value="${escapeHtml(v.id)}">${escapeHtml(v.name)}</option>`);
-  options.push(`<option value="voice-clone-needed">🎙️ Suara Saya (Rekam / Unggah)</option>`);
-  options.push(`<option value="none">🔇 Tanpa Suara (Musik / Teks Saja)</option>`);
-  voiceSel.innerHTML = options.join("");
-  if (state.plan && [...voiceSel.options].some((o) => o.value === state.plan.voice_id)) {
-    voiceSel.value = state.plan.voice_id;
-  }
+function renderVoiceAndCatalogSelects(b) {
+  const paceHtml = b.paces.map((p) => `<option value="${p.id}">${escapeHtml(p.label)}</option>`).join("");
+  $("#paceSelect").innerHTML = paceHtml;
+  $("#seriesPace").innerHTML = paceHtml;
+
+  const bgmHtml = b.bgm_catalog.map((m) => `<option value="${escapeHtml(m.id)}">${escapeHtml(m.label)}</option>`).join("");
+  $("#bgmSelect").innerHTML = bgmHtml;
+  $("#seriesBgm").innerHTML = bgmHtml;
+
+  const dialHtml = b.dialects.map((d) => `<option value="${d.id}">${escapeHtml(d.label)}</option>`).join("");
+  $("#dialectSelect").innerHTML = dialHtml;
+  $("#seriesDialect").innerHTML = dialHtml;
+
+  const voiceOpts = b.voices.map((v) => `<option value="${escapeHtml(v.id)}">${escapeHtml(v.name)}</option>`);
+  voiceOpts.push(`<option value="voice-clone-needed">🎙️ Suara Saya (Rekam / Unggah)</option>`);
+  voiceOpts.push(`<option value="none">🔇 Tanpa Suara (Musik / Teks Saja)</option>`);
+  const voiceHtml = voiceOpts.join("");
+  $("#voiceSelect").innerHTML = voiceHtml;
+  $("#seriesVoice").innerHTML = voiceHtml;
+
+  // Populate active series picker
+  const sPicker = $("#activeSeriesSelect");
+  const sOpts = [`<option value="">Tanpa Serial (Episode Lepas)</option>`];
+  (b.series || []).forEach((s) => {
+    sOpts.push(`<option value="${escapeHtml(s.series_id)}">📁 ${escapeHtml(s.name)}</option>`);
+  });
+  sPicker.innerHTML = sOpts.join("");
 }
 
-function populateSelects() {
-  const b = state.bootstrap;
-  const paceSel = $("#paceSelect");
-  paceSel.innerHTML = b.paces.map((p) => `<option value="${p.id}">${escapeHtml(p.label)}</option>`).join("");
-
-  const bgmSel = $("#bgmSelect");
-  bgmSel.innerHTML = b.bgm_catalog.map((m) => `<option value="${m.id}">${escapeHtml(m.label)}</option>`).join("");
-
-  const dialSel = $("#dialectSelect");
-  dialSel.innerHTML = b.dialects.map((d) => `<option value="${d.id}">${escapeHtml(d.label)}</option>`).join("");
-
-  renderVoiceOptions(b);
-}
-
-async function reloadBootstrapVoices() {
+async function reloadBootstrap() {
   const b = await api("/api/studio/bootstrap");
   state.bootstrap = b;
-  renderVoiceOptions(b);
+  state.seriesList = b.series || [];
+  renderVoiceAndCatalogSelects(b);
+  renderSeriesList();
+  renderActiveSeriesBanner();
+  return b;
 }
 
 function bindEvents() {
+  // Page switcher
+  document.querySelectorAll(".page-tab").forEach((btn) => {
+    btn.onclick = () => switchPage(btn.dataset.page);
+  });
+  $("#gotoSeriesBtn").onclick = () => {
+    const sid = $("#activeSeriesSelect").value;
+    const found = state.seriesList.find((s) => s.series_id === sid) || state.seriesList[0] || state.bootstrap?.default_series;
+    if (found) loadSeriesIntoEditor(found);
+    switchPage("series");
+  };
+
+  $("#activeSeriesSelect").onchange = async (e) => {
+    await applySeriesToNewEpisode(e.target.value);
+  };
 
   // Starter cards & quick chips
   document.querySelectorAll(".starter-card").forEach((btn) => {
@@ -795,7 +962,7 @@ function bindEvents() {
     }
   });
 
-  // Tabs
+  // Board tabs
   document.querySelectorAll(".board-tab").forEach((btn) => {
     btn.onclick = () => switchTab(btn.dataset.tab);
   });
@@ -808,16 +975,18 @@ function bindEvents() {
   $("#voiceSelect").onchange = (e) => { state.plan.voice_id = e.target.value; refreshGaps(); };
   $("#dialectSelect").onchange = (e) => { state.plan.dialect = e.target.value; };
 
-  $("#previewBgmBtn").onclick = async () => {
-    const val = $("#bgmSelect").value;
-    if (val === "none") return;
-    const mood = state.bootstrap.moods.find((m) => m.id === state.plan.mood) || state.bootstrap.moods[0];
+  const playBgmValue = async (val, moodId) => {
+    if (!val || val === "none") return;
+    const mood = state.bootstrap.moods.find((m) => m.id === moodId) || state.bootstrap.moods[0];
     const src = val === "auto" ? mood.bgm_src : val;
     if (!src) return;
     const player = $("#auditionPlayer");
     player.src = `/api/studio/assets/preview?src=${encodeURIComponent(src)}`;
     await player.play();
   };
+
+  $("#previewBgmBtn").onclick = () => playBgmValue($("#bgmSelect").value, state.plan.mood);
+  $("#previewSeriesBgmBtn").onclick = () => playBgmValue($("#seriesBgm").value, state.editingSeries?.mood || "cinematic");
 
   $("#addShotBtn").onclick = () => {
     state.plan.shots.push({
@@ -835,35 +1004,141 @@ function bindEvents() {
   };
 
   $("#planProceedBtn").onclick = () => {
-    if (state.gaps && state.gaps.ready) {
-      startProduction(false);
-    } else {
-      switchTab("materials");
-    }
+    if (state.gaps && state.gaps.ready) startProduction(false);
+    else switchTab("materials");
   };
-
   $("#producePreviewBtn").onclick = () => startProduction(true);
   $("#produceFinalBtn").onclick = () => startProduction(false);
   $("#cancelJobBtn").onclick = async () => {
-    if (state.activeJobId) {
-      await api(`/api/studio/jobs/${state.activeJobId}/cancel`, { method: "POST" });
-    }
+    if (state.activeJobId) await api(`/api/studio/jobs/${state.activeJobId}/cancel`, { method: "POST" });
   };
   $("#reviseFromResultBtn").onclick = () => switchTab("materials");
 
-  // New project
-  $("#newProjectBtn").onclick = () => {
-    state.sessionId = null;
-    state.history = [];
-    state.plan = structuredClone(state.bootstrap.default_plan);
-    state.gaps = null;
-    $("#resultCard").hidden = true;
-    $("#progressCard").hidden = true;
-    $("#outputEmpty").hidden = false;
-    switchTab("plan");
-    renderChat();
-    renderPlan();
-    renderMaterials();
+  // New episode
+  $("#newProjectBtn").onclick = () => applySeriesToNewEpisode(state.plan?.series_id || "");
+
+  // Series editor events
+  $("#newSeriesBtn").onclick = () => loadSeriesIntoEditor(structuredClone(state.bootstrap.default_series));
+
+  const uploadSeriesAsset = async (file, tags, onDone) => {
+    const fd = new FormData();
+    fd.append("file", file);
+    fd.append("tags", tags);
+    const res = await api("/api/studio/assets/upload", { method: "POST", body: fd });
+    onDone(res.asset);
+  };
+
+  $("#uploadSeriesBgmInput").onchange = async (e) => {
+    const f = e.target.files?.[0];
+    if (!f) return;
+    try {
+      await uploadSeriesAsset(f, "series-bgm music", async (asset) => {
+        await reloadBootstrap();
+        if (state.editingSeries) state.editingSeries.bgm = asset.src;
+        $("#seriesBgm").value = asset.src;
+        $("#seriesSaveStatus").textContent = "Musik tema diunggah! Jangan lupa Simpan Serial.";
+      });
+    } catch (err) {
+      alert(err.message);
+    }
+  };
+
+  $("#uploadSeriesLogoInput").onchange = async (e) => {
+    const f = e.target.files?.[0];
+    if (!f) return;
+    try {
+      await uploadSeriesAsset(f, "series-logo", (asset) => {
+        state.editingSeries.logo_src = asset.src;
+        renderSeriesPillsAndAssets();
+      });
+    } catch (err) {
+      alert(err.message);
+    }
+  };
+  $("#clearSeriesLogoBtn").onclick = () => {
+    state.editingSeries.logo_src = "";
+    renderSeriesPillsAndAssets();
+  };
+
+  $("#uploadSeriesCoverInput").onchange = async (e) => {
+    const f = e.target.files?.[0];
+    if (!f) return;
+    try {
+      await uploadSeriesAsset(f, "series-cover", (asset) => {
+        state.editingSeries.cover_src = asset.src;
+        state.editingSeries.cover_kind = asset.type;
+        renderSeriesPillsAndAssets();
+      });
+    } catch (err) {
+      alert(err.message);
+    }
+  };
+  $("#clearSeriesCoverBtn").onclick = () => {
+    state.editingSeries.cover_src = "";
+    state.editingSeries.cover_kind = "";
+    renderSeriesPillsAndAssets();
+  };
+
+  $("#uploadSeriesClosingInput").onchange = async (e) => {
+    const f = e.target.files?.[0];
+    if (!f) return;
+    try {
+      await uploadSeriesAsset(f, "series-closing", (asset) => {
+        state.editingSeries.closing_src = asset.src;
+        state.editingSeries.closing_kind = asset.type;
+        renderSeriesPillsAndAssets();
+      });
+    } catch (err) {
+      alert(err.message);
+    }
+  };
+  $("#clearSeriesClosingBtn").onclick = () => {
+    state.editingSeries.closing_src = "";
+    state.editingSeries.closing_kind = "";
+    renderSeriesPillsAndAssets();
+  };
+
+  $("#seriesForm").onsubmit = async (e) => {
+    e.preventDefault();
+    $("#seriesSaveStatus").textContent = "Menyimpan…";
+    try {
+      const payload = collectSeriesForm();
+      const res = await api("/api/studio/series", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ series: payload }),
+      });
+      await reloadBootstrap();
+      loadSeriesIntoEditor(res.series);
+      $("#seriesSaveStatus").textContent = "✓ Brief & Properti Serial tersimpan!";
+    } catch (err) {
+      $("#seriesSaveStatus").textContent = `Gagal menyimpan: ${err.message}`;
+    }
+  };
+
+  $("#useSeriesNowBtn").onclick = async () => {
+    try {
+      const payload = collectSeriesForm();
+      const res = await api("/api/studio/series", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ series: payload }),
+      });
+      await reloadBootstrap();
+      loadSeriesIntoEditor(res.series);
+      await applySeriesToNewEpisode(res.series.series_id);
+      switchPage("studio");
+    } catch (err) {
+      alert(err.message);
+    }
+  };
+
+  $("#deleteSeriesBtn").onclick = async () => {
+    const sid = state.editingSeries?.series_id;
+    if (!sid || !confirm(`Hapus serial "${state.editingSeries.name}"?`)) return;
+    await api(`/api/studio/series/${encodeURIComponent(sid)}`, { method: "DELETE" });
+    await reloadBootstrap();
+    loadSeriesIntoEditor(state.seriesList[0] || structuredClone(state.bootstrap.default_series));
   };
 
   // History modal
@@ -876,7 +1151,7 @@ function bindEvents() {
       const data = await api("/api/studio/sessions");
       list.innerHTML = "";
       if (!data.sessions.length) {
-        list.innerHTML = `<p class="muted">Belum ada proyek tersimpan.</p>`;
+        list.innerHTML = `<p class="muted">Belum ada episode tersimpan.</p>`;
       } else {
         data.sessions.forEach((s) => {
           const row = document.createElement("div");
@@ -900,6 +1175,7 @@ function bindEvents() {
             renderChat();
             renderPlan();
             renderMaterials();
+            switchPage("studio");
             switchTab("plan");
             histModal.close();
           };
@@ -967,9 +1243,7 @@ function bindEvents() {
     if (d) {
       $("#llmBaseUrl").value = d.url;
       const curModel = $("#llmModel").value.trim();
-      if (!curModel || defaultModelSet.has(curModel)) {
-        $("#llmModel").value = d.model;
-      }
+      if (!curModel || defaultModelSet.has(curModel)) $("#llmModel").value = d.model;
     }
     syncSettingsVisibility();
   };
@@ -1048,19 +1322,8 @@ function bindEvents() {
     syncSettingsVisibility();
     aiModal.showModal();
     try {
-      let s;
-      try {
-        const res = await api("/api/studio/settings");
-        s = res.settings;
-      } catch {
-        const legacy = await api("/api/studio/llm-config");
-        s = {
-          llm: legacy.config || {},
-          audio: { provider: "local", label: "Suara AI Eksternal", base_url: "", model: "", voice_id: "", has_api_key: false },
-          video: { provider: "local", base_url: "", model: "", has_api_key: false },
-        };
-        $("#testAudioResult").textContent = "Restart server (stop-studio lalu start-studio) agar pengaturan Audio/Video eksternal aktif.";
-      }
+      const res = await api("/api/studio/settings");
+      const s = res.settings;
       $("#llmProviderSelect").value = s.llm.provider || "auto";
       $("#llmBaseUrl").value = s.llm.base_url || "http://127.0.0.1:11434/v1";
       $("#llmModel").value = s.llm.model || "";
@@ -1080,7 +1343,6 @@ function bindEvents() {
       $("#videoModel").value = s.video.model || "";
       $("#videoApiKey").value = "";
       $("#videoKeyStatus").textContent = s.video.has_api_key ? "(tersimpan)" : "";
-
       syncSettingsVisibility();
     } catch (err) {
       $("#testLlmResult").textContent = `Gagal memuat pengaturan: ${err.message}`;
@@ -1096,22 +1358,21 @@ function bindEvents() {
         body: JSON.stringify(collectSettingsPayload()),
       });
       $("#llmStatusPill").textContent = res.llm_status.label;
-      await reloadBootstrapVoices();
+      await reloadBootstrap();
       renderMaterials();
       aiModal.close();
     } catch (err) {
-      $("#testLlmResult").textContent = `Gagal menyimpan: ${err.message} (pastikan server sudah di-restart)`;
+      $("#testLlmResult").textContent = `Gagal menyimpan: ${err.message}`;
     }
   };
 }
 
 async function init() {
   bindEvents();
-  const boot = await api("/api/studio/bootstrap");
-  state.bootstrap = boot;
-  state.plan = structuredClone(boot.default_plan);
+  const boot = await reloadBootstrap();
   $("#llmStatusPill").textContent = boot.llm.label;
-  populateSelects();
+  state.plan = structuredClone(boot.default_plan);
+  loadSeriesIntoEditor(state.seriesList[0] || boot.default_series);
   renderChat();
   renderPlan();
   renderMaterials();

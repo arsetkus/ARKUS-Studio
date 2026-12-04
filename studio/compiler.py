@@ -129,6 +129,8 @@ def compile_plan_to_project(
     total_frames = 0
     cue_idx = 0
     brand_name = (plan.get("brand_name") or "").strip()
+    logo_src = (plan.get("logo_src") or "").strip()
+    has_logo = bool(logo_src) and (ASSETS / logo_src).is_file()
 
     try:
         for s_idx, (shot, units) in enumerate(zip(shots, shot_cues)):
@@ -167,12 +169,25 @@ def compile_plan_to_project(
                     "color": mood["bg"],
                     "opacity": 0.72,
                 })
-                # Top subtle bar if brand badge is shown
+                # Top subtle logo or brand badge
+                if has_logo:
+                    layers.append({
+                        "type": "image",
+                        "src": logo_src,
+                        "x": 0.05 if is_portrait else 0.04,
+                        "y": 0.04 if is_portrait else 0.045,
+                        "width": 0.14 if is_portrait else 0.09,
+                        "height": 0.08 if is_portrait else 0.11,
+                        "fit": "contain",
+                        "opacity": 0.92,
+                    })
                 if brand_name:
+                    badge_x = (0.21 if is_portrait else 0.145) if has_logo else 0.06
+                    text_x = (0.23 if is_portrait else 0.16) if has_logo else 0.08
                     layers.append({
                         "type": "shape",
                         "kind": "rect",
-                        "x": 0.06,
+                        "x": badge_x,
                         "y": 0.05,
                         "width": 0.34 if is_portrait else 0.22,
                         "height": 0.042 if is_portrait else 0.055,
@@ -183,7 +198,7 @@ def compile_plan_to_project(
                     layers.append({
                         "type": "text",
                         "content": brand_name[:32],
-                        "x": 0.08,
+                        "x": text_x,
                         "y": 0.06 if is_portrait else 0.063,
                         "size": 0.026 if is_portrait else 0.028,
                         "font": "bold",
