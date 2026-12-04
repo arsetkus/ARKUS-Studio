@@ -1,0 +1,359 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ARKUS Audio Studio — Voice Clone, Tutur & Dialek Minang</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="logo-dot"></div>
+      <div>
+        <h1>ARKUS Audio Studio</h1>
+        <p>Modular Voice Server · Tutur ONNX · Voice Clone · Dialek Minang</p>
+      </div>
+    </div>
+    <div class="status-pills" id="statusPills">
+      <span class="pill">Memuat mesin…</span>
+    </div>
+  </header>
+
+  <nav class="tabs" role="tablist">
+    <button class="tab active" data-tab="studio">Studio Suara &amp; Minang</button>
+    <button class="tab" data-tab="profiles">Suara Saya (Voice Clone)</button>
+    <button class="tab" data-tab="tutur">Bongkar Tutur &amp; Model Kustom</button>
+    <button class="tab" data-tab="batch">Batch &amp; Integrasi Video</button>
+  </nav>
+
+  <main class="container">
+    <!-- TAB 1: STUDIO -->
+    <section class="panel active" id="tab-studio">
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-head">
+            <h2>Naskah &amp; Dialek</h2>
+            <div class="btn-row">
+              <button class="btn ghost small" id="sampleIdBtn">Contoh Indonesia</button>
+              <button class="btn ghost small" id="sampleMinangBtn">Contoh Minang</button>
+            </div>
+          </div>
+
+          <label class="field">
+            <span>Teks Narasi</span>
+            <textarea id="ttsText" rows="5" placeholder="Tulis naskah bahasa Indonesia atau Minang di sini...">Halo teman-teman, apa kabar? Hari ini kita coba suara baru dengan dialek Minang yang bagus sekali, harga tiket Rp125.000.</textarea>
+          </label>
+
+          <div class="grid-2 compact">
+            <label class="field">
+              <span>Bahasa / Dialek</span>
+              <select id="dialectSelect">
+                <option value="id">Indonesia Baku</option>
+                <option value="padang" selected>Minang Umum / Padang</option>
+                <option value="agam">Minang Agam / Bukittinggi</option>
+                <option value="pariaman">Minang Pariaman</option>
+                <option value="payakumbuh">Minang Payakumbuh / Luak 50</option>
+              </select>
+            </label>
+            <label class="field">
+              <span>Mode Dialek Minang</span>
+              <select id="dialectModeSelect">
+                <option value="auto">Otomatis (Terjemah + Fonetik IPA)</option>
+                <option value="phonetic">Fonetik Minang Saja (Teks Asli)</option>
+                <option value="id">Tanpa Adaptasi</option>
+              </select>
+            </label>
+          </div>
+
+          <div class="preview-box" id="dialectPreviewBox">
+            <div class="preview-row">
+              <span class="label-tag">Teks Terucap</span>
+              <p id="minangSpokenPreview">—</p>
+            </div>
+            <div class="preview-row">
+              <span class="label-tag">Markup IPA Tutur</span>
+              <code id="minangIpaPreview">—</code>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h2>Model Suara &amp; DSP</h2>
+          </div>
+
+          <label class="field">
+            <span>Pilih Suara</span>
+            <select id="voiceSelect"></select>
+          </label>
+
+          <div class="grid-2 compact">
+            <label class="field">
+              <span>Preset Vokal DSP</span>
+              <select id="presetSelect">
+                <option value="natural">Natural Studio</option>
+                <option value="podcast">Podcast Warm</option>
+                <option value="broadcast">Broadcast Radio</option>
+                <option value="crisp">Crisp Narration</option>
+                <option value="deep">Deep &amp; Rich</option>
+              </select>
+            </label>
+            <label class="field">
+              <span>Format Ekspor</span>
+              <select id="formatSelect">
+                <option value="wav">WAV (PCM 24kHz)</option>
+                <option value="mp3">MP3 (192 kbps)</option>
+                <option value="m4a">M4A / AAC (192 kbps)</option>
+                <option value="ogg">OGG Vorbis</option>
+              </select>
+            </label>
+          </div>
+
+          <div class="sliders">
+            <label class="slider-field">
+              <div><span>Kecepatan</span><strong id="speedVal">1.00×</strong></div>
+              <input type="range" id="speedRange" min="0.7" max="1.4" step="0.05" value="1.0">
+            </label>
+            <label class="slider-field">
+              <div><span>Pitch (Semitone)</span><strong id="pitchVal">0.0 st</strong></div>
+              <input type="range" id="pitchRange" min="-6" max="6" step="0.5" value="0">
+            </label>
+            <label class="slider-field">
+              <div><span>Ekspresi Tutur (noise)</span><strong id="noiseVal">0.67</strong></div>
+              <input type="range" id="noiseRange" min="0.2" max="1.0" step="0.05" value="0.667">
+            </label>
+          </div>
+
+          <div class="actions">
+            <button class="btn primary" id="generateBtn">Generate Audio</button>
+            <span class="status-text" id="ttsStatus">Siap.</span>
+          </div>
+
+          <div class="player-card hidden" id="playerCard">
+            <canvas id="waveCanvas" width="560" height="72"></canvas>
+            <audio id="audioPlayer" controls></audio>
+            <div class="player-meta">
+              <span id="clipMetaInfo"></span>
+              <a id="downloadClipLink" class="btn ghost small" download>Unduh Audio</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: VOICE PROFILES -->
+    <section class="panel" id="tab-profiles">
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-head">
+            <h2>Buat Profil "Suara Saya"</h2>
+          </div>
+          <p class="hint">Rekam 5–15 detik langsung dari mikrofon atau unggah file WAV/MP3/M4A. Audio otomatis dibersihkan &amp; dinormalisasi ke 24 kHz mono untuk cloning lokal (Audio8).</p>
+
+          <div class="grid-2 compact">
+            <label class="field">
+              <span>ID Profil (slug)</span>
+              <input type="text" id="profileIdInput" placeholder="misal: suara-saya">
+            </label>
+            <label class="field">
+              <span>Nama Tampilan</span>
+              <input type="text" id="profileNameInput" placeholder="misal: Suara Saya (Padang)">
+            </label>
+          </div>
+
+          <div class="grid-2 compact">
+            <label class="field">
+              <span>Karakter Dialek Referensi</span>
+              <select id="profileDialectHint">
+                <option value="id">Indonesia</option>
+                <option value="padang">Minang Padang</option>
+                <option value="agam">Minang Agam</option>
+                <option value="pariaman">Minang Pariaman</option>
+              </select>
+            </label>
+            <label class="field">
+              <span>Atau Unggah Audio</span>
+              <input type="file" id="profileFileInput" accept=".wav,.mp3,.m4a,.aac,.ogg,.webm,.flac">
+            </label>
+          </div>
+
+          <div class="recorder-box">
+            <div class="btn-row">
+              <button class="btn primary small" id="recStartBtn">Mulai Rekam Mic</button>
+              <button class="btn danger small hidden" id="recStopBtn">Stop Rekam</button>
+              <span id="recTimer">00:00</span>
+            </div>
+            <div class="meter-track"><div class="meter-fill" id="recMeter"></div></div>
+            <audio id="recPreviewAudio" controls class="hidden"></audio>
+          </div>
+
+          <label class="field">
+            <span>Transkrip Persis yang Diucapkan di Audio Referensi</span>
+            <textarea id="profileRefText" rows="3" placeholder="Contoh: Assalamualaikum dunsanak sadonyo, namo ambo Budi dari Padang."></textarea>
+          </label>
+
+          <div class="actions">
+            <button class="btn primary" id="saveProfileBtn">Simpan Profil Suara</button>
+            <span class="status-text" id="profileStatus"></span>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h2>Daftar Profil Voice Clone</h2>
+            <button class="btn ghost small" id="refreshProfilesBtn">Muat Ulang</button>
+          </div>
+          <div id="profilesList" class="stack-list"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: TUTUR DISSECT & CUSTOM MODELS -->
+    <section class="panel" id="tab-tutur">
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-head">
+            <h2>Bedah Arsitektur Tutur v1</h2>
+          </div>
+          <div id="tuturDissectBox" class="dissect-box">Memuat informasi model…</div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h2>Ganti Model Tutur (.onnx Kustom)</h2>
+          </div>
+          <p class="hint">Pasang model Piper/Tutur hasil fine-tune suara Anda sendiri (<code>.onnx</code> + <code>.onnx.json</code>) untuk kecepatan &lt;1 detik di CPU.</p>
+
+          <div class="grid-2 compact">
+            <label class="field">
+              <span>Model ID</span>
+              <input type="text" id="customModelId" placeholder="tutur-suara-saya">
+            </label>
+            <label class="field">
+              <span>Nama Model</span>
+              <input type="text" id="customModelName" placeholder="Tutur Suara Saya v1">
+            </label>
+          </div>
+          <div class="grid-2 compact">
+            <label class="field">
+              <span>File Model (.onnx)</span>
+              <input type="file" id="customOnnxFile" accept=".onnx">
+            </label>
+            <label class="field">
+              <span>File Config (.onnx.json)</span>
+              <input type="file" id="customJsonFile" accept=".json">
+            </label>
+          </div>
+          <div class="actions">
+            <button class="btn primary" id="importModelBtn">Impor Model ONNX</button>
+            <span class="status-text" id="modelImportStatus"></span>
+          </div>
+
+          <h3 class="subhead">Model Kustom Terpasang</h3>
+          <div id="customModelsList" class="stack-list"></div>
+
+          <hr class="sep">
+          <h3 class="subhead">Workshop Latih Model Tutur Pengganti</h3>
+          <p class="hint">Bangun paket dataset + skrip training <code>train_tutur_custom.py</code> &amp; <code>export_tutur_int8.py</code> dari Profil Suara Anda (Audio8 bootstrap).</p>
+          <div class="grid-2 compact">
+            <label class="field">
+              <span>Nama Voice Baru</span>
+              <input type="text" id="workshopVoiceName" value="tutur-saya">
+            </label>
+            <label class="field">
+              <span>Profil Sumber (Voice Clone)</span>
+              <select id="workshopSourceSelect"></select>
+            </label>
+          </div>
+          <div class="actions">
+            <button class="btn ghost" id="buildBundleBtn">Buat Bundle Training (.zip)</button>
+            <span class="status-text" id="workshopStatus"></span>
+          </div>
+          <div id="workshopDownloadBox"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: BATCH & VIDEO INTEGRATION -->
+    <section class="panel" id="tab-batch">
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-head">
+            <h2>Batch Cue Narasi &amp; Subtitle</h2>
+          </div>
+          <p class="hint">Satu baris = satu cue audio untuk scene video Anda. Menghasilkan WAV per cue, gabungan <code>stitched.wav</code>, plus <code>SRT/VTT</code> &amp; <code>manifest.json</code>.</p>
+          <label class="field">
+            <span>Daftar Baris Naskah</span>
+            <textarea id="batchScriptInput" rows="7">Salamaik datang di ARKUS Audio Studio.
+Hari ko kito cubokan dialek Minang untuk narasi video.
+Suara bisa diganti pakai profil suara awak surang.
+Hasil audio langsuang siap dipakai di aplikasi video generator.</textarea>
+          </label>
+          <div class="grid-3 compact">
+            <label class="field">
+              <span>Suara Batch</span>
+              <select id="batchVoiceSelect"></select>
+            </label>
+            <label class="field">
+              <span>Dialek</span>
+              <select id="batchDialectSelect">
+                <option value="id">Indonesia Baku</option>
+                <option value="padang" selected>Minang Padang</option>
+                <option value="agam">Minang Agam</option>
+                <option value="pariaman">Minang Pariaman</option>
+              </select>
+            </label>
+            <label class="field">
+              <span>Jeda Antar Cue (dtk)</span>
+              <input type="number" id="batchGapInput" min="0" max="3" step="0.1" value="0.35">
+            </label>
+          </div>
+          <div class="actions">
+            <button class="btn primary" id="runBatchBtn">Jalankan Batch</button>
+            <span class="status-text" id="batchStatus"></span>
+          </div>
+          <div id="batchResultBox" class="batch-results"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h2>Panduan Integrasi Multi-Aplikasi Video</h2>
+            <a href="/docs" target="_blank" class="btn ghost small">Buka Swagger /docs</a>
+          </div>
+          <p class="hint">Endpoint lokal berjalan di <code>http://127.0.0.1:8770</code> dengan CORS terbuka untuk semua app lokal (<code>localhost</code> / <code>127.0.0.1</code>).</p>
+
+          <h3 class="subhead">1. REST API (cURL / JS / Fetch)</h3>
+          <pre class="codeblock"><code>POST http://127.0.0.1:8770/api/v1/tts
+{
+  "text": "Apa kabar semuanya, harga tiket Rp125.000",
+  "voice_id": "tutur-f1",
+  "dialect": "padang",
+  "dialect_mode": "auto",
+  "preset": "podcast",
+  "format": "wav"
+}</code></pre>
+
+          <h3 class="subhead">2. Python SDK (Video Generator Apps)</h3>
+          <pre class="codeblock"><code>from pathlib import Path
+from audio_studio.client import AudioStudioClient
+
+studio = AudioStudioClient("http://127.0.0.1:8770")
+clip = studio.speak(
+    "Bagus sekali hasilnya!",
+    voice_id="tutur-m1",
+    dialect="agam",
+    save_to=Path("narasi.wav"),
+)
+print(clip["duration_sec"], clip["spoken_text"])</code></pre>
+
+          <h3 class="subhead">3. ARKUS Video Engine</h3>
+          <pre class="codeblock"><code>.\arkus-video.cmd import-script naskah.md --voice audio-studio:tutur-f1 --dialect padang -o projects/minang.json</code></pre>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,686 @@
+{
+  "schemaVersion": 1,
+  "project": "Topikini Automated News Video",
+  "description": "Buletin edukasi simulasi berbahasa Indonesia.",
+  "language": "id",
+  "branding": {
+    "name": "Topikini",
+    "accent": "#FF4055"
+  },
+  "resolution": {
+    "width": 1920,
+    "height": 1080
+  },
+  "fps": 30,
+  "duration": 60,
+  "scenes": [
+    {
+      "name": "PROGRAM DEMONSTRASI",
+      "duration": 13,
+      "background": "#100D15",
+      "transition": "fade",
+      "layers": [
+        {
+          "type": "audio",
+          "src": "audio/news.wav",
+          "offset": 0,
+          "volume": 0.47
+        },
+        {
+          "type": "image",
+          "src": "news/nasa-earth.jpg",
+          "x": 0.51,
+          "y": 0.15,
+          "width": 0.44,
+          "height": 0.54,
+          "zoom": 1.08
+        },
+        {
+          "type": "shape",
+          "x": 0.048,
+          "y": 0.127,
+          "width": 0.904,
+          "height": 0.004,
+          "color": "#4C2833"
+        },
+        {
+          "type": "shape",
+          "x": 0.049,
+          "y": 0.055,
+          "width": 0.149,
+          "height": 0.049,
+          "color": "#A81838"
+        },
+        {
+          "type": "text",
+          "content": "TOPIKINI",
+          "x": 0.058,
+          "y": 0.059,
+          "size": 0.032,
+          "color": "#F7F3EB",
+          "font": "bold"
+        },
+        {
+          "type": "text",
+          "content": "SIMULASI  /  BULETIN EDUKASI",
+          "x": 0.95,
+          "y": 0.063,
+          "size": 0.025,
+          "color": "#F7F3EB",
+          "font": "mono",
+          "align": "right"
+        },
+        {
+          "type": "text",
+          "content": "PROGRAM DEMONSTRASI",
+          "x": 0.05,
+          "y": 0.23,
+          "size": 0.028,
+          "color": "#FF4055",
+          "font": "mono",
+          "animation": "slideLeft"
+        },
+        {
+          "type": "text",
+          "content": "Pemantauan Bumi\ndari orbit",
+          "x": 0.047,
+          "y": 0.323,
+          "size": 0.09,
+          "color": "#F7F3EB",
+          "font": "bold",
+          "animation": "rise"
+        },
+        {
+          "type": "text",
+          "content": "NASA / FOTO ARSIP",
+          "x": 0.948,
+          "y": 0.701,
+          "size": 0.023,
+          "color": "#A8A69F",
+          "font": "mono",
+          "align": "right"
+        },
+        {
+          "type": "shape",
+          "x": 0.047,
+          "y": 0.758,
+          "width": 0.905,
+          "height": 0.061,
+          "color": "#1D1A22"
+        },
+        {
+          "type": "shape",
+          "x": 0.047,
+          "y": 0.758,
+          "width": 0.008,
+          "height": 0.061,
+          "color": "#FF4055"
+        },
+        {
+          "type": "text",
+          "content": "SAINS & LINGKUNGAN",
+          "x": 0.068,
+          "y": 0.776,
+          "size": 0.026,
+          "color": "#F7F3EB",
+          "font": "mono"
+        },
+        {
+          "type": "text",
+          "content": "TOPIKINI.COM",
+          "x": 0.929,
+          "y": 0.775,
+          "size": 0.027,
+          "color": "#F7F3EB",
+          "font": "mono",
+          "align": "right"
+        },
+        {
+          "type": "subtitle",
+          "content": "Ini adalah simulasi buletin edukasi Topikini.",
+          "x": 0.5,
+          "y": 0.885,
+          "size": 0.039,
+          "start": 0.75,
+          "end": 4.504
+        },
+        {
+          "type": "audio",
+          "src": "audio/news-1-1.wav",
+          "offset": 0,
+          "volume": 1.2,
+          "start": 0.75,
+          "end": 4.504
+        },
+        {
+          "type": "subtitle",
+          "content": "Hari ini kita melihat Bumi dari sudut pandang orbit.",
+          "x": 0.5,
+          "y": 0.885,
+          "size": 0.039,
+          "start": 4.754,
+          "end": 8.943
+        },
+        {
+          "type": "audio",
+          "src": "audio/news-1-2.wav",
+          "offset": 0,
+          "volume": 1.2,
+          "start": 4.754,
+          "end": 8.943
+        }
+      ]
+    },
+    {
+      "name": "ARSIP APOLLO 17",
+      "duration": 16,
+      "background": "#100D15",
+      "transition": "fade",
+      "layers": [
+        {
+          "type": "audio",
+          "src": "audio/news.wav",
+          "offset": 13,
+          "volume": 0.47
+        },
+        {
+          "type": "image",
+          "src": "news/nasa-earth.jpg",
+          "x": 0.51,
+          "y": 0.15,
+          "width": 0.44,
+          "height": 0.54,
+          "zoom": 1.08
+        },
+        {
+          "type": "shape",
+          "x": 0.048,
+          "y": 0.127,
+          "width": 0.904,
+          "height": 0.004,
+          "color": "#4C2833"
+        },
+        {
+          "type": "shape",
+          "x": 0.049,
+          "y": 0.055,
+          "width": 0.149,
+          "height": 0.049,
+          "color": "#A81838"
+        },
+        {
+          "type": "text",
+          "content": "TOPIKINI",
+          "x": 0.058,
+          "y": 0.059,
+          "size": 0.032,
+          "color": "#F7F3EB",
+          "font": "bold"
+        },
+        {
+          "type": "text",
+          "content": "SIMULASI  /  BULETIN EDUKASI",
+          "x": 0.95,
+          "y": 0.063,
+          "size": 0.025,
+          "color": "#F7F3EB",
+          "font": "mono",
+          "align": "right"
+        },
+        {
+          "type": "text",
+          "content": "ARSIP APOLLO 17",
+          "x": 0.05,
+          "y": 0.23,
+          "size": 0.028,
+          "color": "#FF4055",
+          "font": "mono",
+          "animation": "slideLeft"
+        },
+        {
+          "type": "text",
+          "content": "Satu foto,\nsatu konteks",
+          "x": 0.047,
+          "y": 0.323,
+          "size": 0.09,
+          "color": "#F7F3EB",
+          "font": "bold",
+          "animation": "rise"
+        },
+        {
+          "type": "text",
+          "content": "NASA / FOTO ARSIP",
+          "x": 0.948,
+          "y": 0.701,
+          "size": 0.023,
+          "color": "#A8A69F",
+          "font": "mono",
+          "align": "right"
+        },
+        {
+          "type": "shape",
+          "x": 0.047,
+          "y": 0.758,
+          "width": 0.905,
+          "height": 0.061,
+          "color": "#1D1A22"
+        },
+        {
+          "type": "shape",
+          "x": 0.047,
+          "y": 0.758,
+          "width": 0.008,
+          "height": 0.061,
+          "color": "#FF4055"
+        },
+        {
+          "type": "text",
+          "content": "SAINS & LINGKUNGAN",
+          "x": 0.068,
+          "y": 0.776,
+          "size": 0.026,
+          "color": "#F7F3EB",
+          "font": "mono"
+        },
+        {
+          "type": "text",
+          "content": "TOPIKINI.COM",
+          "x": 0.929,
+          "y": 0.775,
+          "size": 0.027,
+          "color": "#F7F3EB",
+          "font": "mono",
+          "align": "right"
+        },
+        {
+          "type": "subtitle",
+          "content": "Foto arsip memperlihatkan Bumi dengan hamparan awan.",
+          "x": 0.5,
+          "y": 0.885,
+          "size": 0.039,
+          "start": 0.75,
+          "end": 4.949
+        },
+        {
+          "type": "audio",
+          "src": "audio/news-2-1.wav",
+          "offset": 0,
+          "volume": 1.2,
+          "start": 0.75,
+          "end": 4.949
+        },
+        {
+          "type": "subtitle",
+          "content": "Sebuah foto merekam kondisi pada satu waktu.",
+          "x": 0.5,
+          "y": 0.885,
+          "size": 0.039,
+          "start": 5.199,
+          "end": 9.046
+        },
+        {
+          "type": "audio",
+          "src": "audio/news-2-2.wav",
+          "offset": 0,
+          "volume": 1.2,
+          "start": 5.199,
+          "end": 9.046
+        },
+        {
+          "type": "subtitle",
+          "content": "Foto ini tidak menunjukkan cuaca hari ini.",
+          "x": 0.5,
+          "y": 0.885,
+          "size": 0.039,
+          "start": 9.296,
+          "end": 12.96
+        },
+        {
+          "type": "audio",
+          "src": "audio/news-2-3.wav",
+          "offset": 0,
+          "volume": 1.2,
+          "start": 9.296,
+          "end": 12.96
+        }
+      ]
+    },
+    {
+      "name": "CAKRAWALA DARI ISS",
+      "duration": 17,
+      "background": "#100D15",
+      "transition": "fade",
+      "layers": [
+        {
+          "type": "audio",
+          "src": "audio/news.wav",
+          "offset": 29,
+          "volume": 0.47
+        },
+        {
+          "type": "image",
+          "src": "news/nasa-horizon.jpg",
+          "x": 0.51,
+          "y": 0.15,
+          "width": 0.44,
+          "height": 0.54,
+          "zoom": 1.08
+        },
+        {
+          "type": "shape",
+          "x": 0.048,
+          "y": 0.127,
+          "width": 0.904,
+          "height": 0.004,
+          "color": "#4C2833"
+        },
+        {
+          "type": "shape",
+          "x": 0.049,
+          "y": 0.055,
+          "width": 0.149,
+          "height": 0.049,
+          "color": "#A81838"
+        },
+        {
+          "type": "text",
+          "content": "TOPIKINI",
+          "x": 0.058,
+          "y": 0.059,
+          "size": 0.032,
+          "color": "#F7F3EB",
+          "font": "bold"
+        },
+        {
+          "type": "text",
+          "content": "SIMULASI  /  BULETIN EDUKASI",
+          "x": 0.95,
+          "y": 0.063,
+          "size": 0.025,
+          "color": "#F7F3EB",
+          "font": "mono",
+          "align": "right"
+        },
+        {
+          "type": "text",
+          "content": "CAKRAWALA DARI ISS",
+          "x": 0.05,
+          "y": 0.23,
+          "size": 0.028,
+          "color": "#FF4055",
+          "font": "mono",
+          "animation": "slideLeft"
+        },
+        {
+          "type": "text",
+          "content": "Membaca\nperubahan",
+          "x": 0.047,
+          "y": 0.323,
+          "size": 0.09,
+          "color": "#F7F3EB",
+          "font": "bold",
+          "animation": "rise"
+        },
+        {
+          "type": "text",
+          "content": "NASA / FOTO ARSIP",
+          "x": 0.948,
+          "y": 0.701,
+          "size": 0.023,
+          "color": "#A8A69F",
+          "font": "mono",
+          "align": "right"
+        },
+        {
+          "type": "shape",
+          "x": 0.047,
+          "y": 0.758,
+          "width": 0.905,
+          "height": 0.061,
+          "color": "#1D1A22"
+        },
+        {
+          "type": "shape",
+          "x": 0.047,
+          "y": 0.758,
+          "width": 0.008,
+          "height": 0.061,
+          "color": "#FF4055"
+        },
+        {
+          "type": "text",
+          "content": "SAINS & LINGKUNGAN",
+          "x": 0.068,
+          "y": 0.776,
+          "size": 0.026,
+          "color": "#F7F3EB",
+          "font": "mono"
+        },
+        {
+          "type": "text",
+          "content": "TOPIKINI.COM",
+          "x": 0.929,
+          "y": 0.775,
+          "size": 0.027,
+          "color": "#F7F3EB",
+          "font": "mono",
+          "align": "right"
+        },
+        {
+          "type": "subtitle",
+          "content": "Cakrawala Bumi juga dapat diamati dari stasiun antariksa.",
+          "x": 0.5,
+          "y": 0.885,
+          "size": 0.039,
+          "start": 0.75,
+          "end": 5.45
+        },
+        {
+          "type": "audio",
+          "src": "audio/news-3-1.wav",
+          "offset": 0,
+          "volume": 1.2,
+          "start": 0.75,
+          "end": 5.45
+        },
+        {
+          "type": "subtitle",
+          "content": "Dalam pemantauan cuaca, waktu dan lokasi pengamatan penting.",
+          "x": 0.5,
+          "y": 0.885,
+          "size": 0.039,
+          "start": 5.7,
+          "end": 10.541
+        },
+        {
+          "type": "audio",
+          "src": "audio/news-3-2.wav",
+          "offset": 0,
+          "volume": 1.2,
+          "start": 5.7,
+          "end": 10.541
+        },
+        {
+          "type": "subtitle",
+          "content": "Urutan gambar membantu kita melihat perubahan.",
+          "x": 0.5,
+          "y": 0.885,
+          "size": 0.039,
+          "start": 10.791,
+          "end": 14.63
+        },
+        {
+          "type": "audio",
+          "src": "audio/news-3-3.wav",
+          "offset": 0,
+          "volume": 1.2,
+          "start": 10.791,
+          "end": 14.63
+        }
+      ]
+    },
+    {
+      "name": "AKHIR SIMULASI",
+      "duration": 14,
+      "background": "#100D15",
+      "transition": "fade",
+      "layers": [
+        {
+          "type": "audio",
+          "src": "audio/news.wav",
+          "offset": 46,
+          "volume": 0.47
+        },
+        {
+          "type": "image",
+          "src": "news/nasa-horizon.jpg",
+          "x": 0.51,
+          "y": 0.15,
+          "width": 0.44,
+          "height": 0.54,
+          "zoom": 1.08
+        },
+        {
+          "type": "shape",
+          "x": 0.048,
+          "y": 0.127,
+          "width": 0.904,
+          "height": 0.004,
+          "color": "#4C2833"
+        },
+        {
+          "type": "shape",
+          "x": 0.049,
+          "y": 0.055,
+          "width": 0.149,
+          "height": 0.049,
+          "color": "#A81838"
+        },
+        {
+          "type": "text",
+          "content": "TOPIKINI",
+          "x": 0.058,
+          "y": 0.059,
+          "size": 0.032,
+          "color": "#F7F3EB",
+          "font": "bold"
+        },
+        {
+          "type": "text",
+          "content": "SIMULASI  /  BULETIN EDUKASI",
+          "x": 0.95,
+          "y": 0.063,
+          "size": 0.025,
+          "color": "#F7F3EB",
+          "font": "mono",
+          "align": "right"
+        },
+        {
+          "type": "text",
+          "content": "AKHIR SIMULASI",
+          "x": 0.05,
+          "y": 0.23,
+          "size": 0.028,
+          "color": "#FF4055",
+          "font": "mono",
+          "animation": "slideLeft"
+        },
+        {
+          "type": "text",
+          "content": "Topikini.com",
+          "x": 0.047,
+          "y": 0.323,
+          "size": 0.09,
+          "color": "#F7F3EB",
+          "font": "bold",
+          "animation": "rise"
+        },
+        {
+          "type": "text",
+          "content": "NASA / FOTO ARSIP",
+          "x": 0.948,
+          "y": 0.701,
+          "size": 0.023,
+          "color": "#A8A69F",
+          "font": "mono",
+          "align": "right"
+        },
+        {
+          "type": "shape",
+          "x": 0.047,
+          "y": 0.758,
+          "width": 0.905,
+          "height": 0.061,
+          "color": "#1D1A22"
+        },
+        {
+          "type": "shape",
+          "x": 0.047,
+          "y": 0.758,
+          "width": 0.008,
+          "height": 0.061,
+          "color": "#FF4055"
+        },
+        {
+          "type": "text",
+          "content": "SAINS & LINGKUNGAN",
+          "x": 0.068,
+          "y": 0.776,
+          "size": 0.026,
+          "color": "#F7F3EB",
+          "font": "mono"
+        },
+        {
+          "type": "text",
+          "content": "TOPIKINI.COM",
+          "x": 0.929,
+          "y": 0.775,
+          "size": 0.027,
+          "color": "#F7F3EB",
+          "font": "mono",
+          "align": "right"
+        },
+        {
+          "type": "subtitle",
+          "content": "Ini adalah contoh format berita otomatis.",
+          "x": 0.5,
+          "y": 0.885,
+          "size": 0.039,
+          "start": 0.75,
+          "end": 4.187
+        },
+        {
+          "type": "audio",
+          "src": "audio/news-4-1.wav",
+          "offset": 0,
+          "volume": 1.2,
+          "start": 0.75,
+          "end": 4.187
+        },
+        {
+          "type": "subtitle",
+          "content": "Terima kasih telah menyaksikan program demonstrasi Topikini.",
+          "x": 0.5,
+          "y": 0.885,
+          "size": 0.039,
+          "start": 4.437,
+          "end": 9.22
+        },
+        {
+          "type": "audio",
+          "src": "audio/news-4-2.wav",
+          "offset": 0,
+          "volume": 1.2,
+          "start": 4.437,
+          "end": 9.22
+        }
+      ]
+    }
+  ],
+  "export": {
+    "format": "mp4",
+    "codec": "h264",
+    "encoder": "software",
+    "quality": 20
+  }
+}

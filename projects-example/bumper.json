@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "project": "Bumper ARKUS",
+  "resolution": {"width": 1920, "height": 1080},
+  "fps": 30,
+  "duration": 5,
+  "branding": {"name": "ARKUS", "accent": "#F5C86A"},
+  "scenes": [{
+    "name": "Wordmark",
+    "duration": 5,
+    "background": "#111015",
+    "transition": "fade",
+    "layers": [
+      {"type": "image", "src": "art/orbit.jpg", "width": 1, "height": 1, "zoom": 1.05},
+      {"type": "text", "content": "ARKUS", "x": 0.08, "y": 0.33, "size": 0.19, "font": "bold", "color": "#F5C86A", "animation": "rise"}
+    ]
+  }],
+  "export": {"format": "mp4", "codec": "h264", "encoder": "software"}
+}

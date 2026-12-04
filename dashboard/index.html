@@ -1,0 +1,331 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ARKUS Video Engine</title>
+  <link rel="stylesheet" href="/style.css">
+  <script defer src="/app.js"></script>
+</head>
+<body>
+  <a class="skip" href="#main">Ke konten</a>
+  <aside class="rail">
+    <a class="wordmark" href="#dashboard"><strong>ARKUS<span>.</span></strong><small>VIDEO ENGINE</small></a>
+    <nav aria-label="Navigasi">
+      <a href="#dashboard">Dashboard</a>
+      <a href="#editor">Proyek &amp; scene</a>
+      <a href="#queue">Antrean &amp; riwayat</a>
+      <a href="#assets">Perpustakaan aset</a>
+      <a href="#hardware">Hardware &amp; benchmark</a>
+    </nav>
+    <div class="rail-foot"><span class="led" id="sse-led"></span> Mesin lokal <small>127.0.0.1</small></div>
+  </aside>
+  <main id="main">
+    <header class="topbar">
+      <p>WORKSPACE <span>/</span> LOCAL STUDIO</p>
+      <div class="actions">
+        <button id="undo-btn" class="secondary compact-btn" type="button" disabled title="Urungkan">↶ Undo</button>
+        <button id="redo-btn" class="secondary compact-btn" type="button" disabled title="Ulangi">↷ Redo</button>
+        <button id="new-project" class="secondary">+ Proyek baru</button>
+      </div>
+    </header>
+    <section id="dashboard" data-panel>
+      <div class="hero">
+        <div class="hero-copy">
+          <p class="kicker">ARKUS VIDEO ENGINE</p>
+          <h1>Membuat Segalanya<br>jadi Mudah<span>.</span></h1>
+          <p class="lead">Susun scene secara visual, pratinjau frame instan, dan ekspor MP4 dari studio lokal.</p>
+          <div class="actions">
+            <button id="dashboard-script" class="primary">Impor naskah</button>
+            <a href="#templates" class="secondary" id="browse">Pilih template <span aria-hidden="true">↘</span></a>
+            <button id="dashboard-import" class="secondary">Impor JSON</button>
+          </div>
+        </div>
+      </div>
+      <div class="section-header" id="templates">
+        <div><p class="kicker">PROYEK SIAP EDIT</p><h2>Galeri template</h2></div>
+        <span class="muted" id="template-count"></span>
+      </div>
+      <div class="template-grid" id="template-list"></div>
+      <div class="section-header" id="saved-projects-header">
+        <div><p class="kicker">WORKSPACE</p><h2>Proyek tersimpan</h2></div>
+        <span class="muted" id="saved-projects-count"></span>
+      </div>
+      <div class="saved-grid" id="saved-projects-list"></div>
+    </section>
+
+    <section id="editor" data-panel hidden>
+      <div class="section-header">
+        <div>
+          <p class="kicker">STUDIO PROYEK</p>
+          <h1 id="editor-project-title">Editor scene</h1>
+        </div>
+        <div class="actions">
+          <button class="secondary" id="editor-script">Impor naskah</button>
+          <button class="secondary" id="import-project">Impor JSON</button>
+          <button class="secondary" id="export-json">Unduh JSON</button>
+          <button id="validate" class="secondary">Validasi</button>
+          <button id="save" class="primary">Simpan proyek</button>
+        </div>
+      </div>
+      <p id="editor-status" role="status" aria-live="polite"></p>
+      <div class="studio-grid">
+        <div class="studio-stage-col">
+          <article class="panel stage-panel">
+            <div class="stage-toolbar">
+              <div class="actions stage-tabs" role="tablist" aria-label="Mode editor">
+                <button id="mode-visual" class="secondary" type="button" aria-pressed="true">Studio Visual</button>
+                <button id="mode-json" class="secondary" type="button" aria-pressed="false">Kode JSON</button>
+              </div>
+              <div class="actions">
+                <button id="render-frame-btn" class="secondary compact-btn" type="button">Pratinjau Frame</button>
+                <span id="stage-time-label" class="muted mono-tag">0.00s</span>
+              </div>
+            </div>
+            <div id="visual-stage-wrap">
+              <div class="stage-viewport">
+                <div id="stage-canvas" class="stage-canvas">
+                  <img id="stage-frame-img" alt="Pratinjau frame" hidden>
+                  <div id="stage-overlay" class="stage-overlay"></div>
+                </div>
+              </div>
+              <div class="scrubber-row">
+                <label for="stage-scrubber" class="sr-only">Waktu pratinjau scene</label>
+                <input id="stage-scrubber" type="range" min="0" max="5" step="0.05" value="0">
+                <span id="stage-scene-dur" class="muted mono-tag">5.0s</span>
+              </div>
+              <div class="timeline-strip">
+                <div class="timeline-head">
+                  <strong>Timeline Layer</strong>
+                  <span class="muted">Klik atau seret kotak pada kanvas untuk menggeser posisi</span>
+                </div>
+                <div id="timeline-tracks" class="timeline-tracks"></div>
+              </div>
+            </div>
+            <div id="json-stage-wrap" hidden>
+              <label class="sr-only" for="json-editor">Isi storyboard JSON</label>
+              <textarea id="json-editor" spellcheck="false"></textarea>
+            </div>
+          </article>
+        </div>
+
+        <aside class="studio-inspector-col">
+          <article class="panel edit-controls">
+            <div class="inspector-tabs">
+              <button id="tab-scene" class="secondary" type="button" aria-pressed="true">Scene &amp; Ekspor</button>
+              <button id="tab-layers" class="secondary" type="button" aria-pressed="false">Layer (<span id="layer-count">0</span>)</button>
+            </div>
+
+            <div id="pane-scene">
+              <label for="project-name-input">Judul proyek</label>
+              <input id="project-name-input" maxlength="100">
+              <label for="scene-select">Scene aktif</label>
+              <select id="scene-select"></select>
+              <div class="actions scene-order-actions">
+                <button id="add-scene" class="secondary compact-btn" type="button">+ Scene</button>
+                <button id="dup-scene" class="secondary compact-btn" type="button">Duplikat</button>
+                <button id="move-scene-left" class="secondary compact-btn" type="button" title="Geser ke kiri">←</button>
+                <button id="move-scene-right" class="secondary compact-btn" type="button" title="Geser ke kanan">→</button>
+                <button id="del-scene" class="secondary compact-btn danger-btn" type="button">Hapus</button>
+              </div>
+              <label for="scene-name">Nama scene</label>
+              <input id="scene-name" maxlength="80">
+              <div class="fields">
+                <div><label for="scene-time">Durasi (detik)</label><input id="scene-time" type="number" min=".1" max="300" step=".1"></div>
+                <div><label for="scene-color">Latar</label><input id="scene-color" type="color"></div>
+                <div>
+                  <label for="scene-transition">Transisi</label>
+                  <select id="scene-transition">
+                    <option value="cut">Cut</option>
+                    <option value="fade">Fade ke hitam</option>
+                    <option value="dissolve">Cross-dissolve</option>
+                    <option value="slideLeft">Slide kiri</option>
+                    <option value="slideRight">Slide kanan</option>
+                    <option value="wipeLeft">Wipe kiri</option>
+                    <option value="wipeRight">Wipe kanan</option>
+                  </select>
+                </div>
+                <div><label for="scene-tr-dur">Durasi transisi (s)</label><input id="scene-tr-dur" type="number" min="0.1" max="2" step="0.05" value="0.45"></div>
+              </div>
+              <div class="actions"><button id="apply-scene" class="secondary" type="button">Terapkan scene</button></div>
+
+              <div class="scene-media">
+                <h2>Media adegan</h2>
+                <p id="scene-media-count" class="muted"></p>
+                <button id="pick-assets" class="secondary" type="button">Pilih aset untuk adegan</button>
+              </div>
+
+              <h2>Pengaturan render</h2>
+              <div class="fields">
+                <div><label for="render-size">Resolusi</label><select id="render-size"><option value="current">Dari JSON</option><option value="1920x1080">1920 × 1080 (16:9)</option><option value="1080x1920">1080 × 1920 (9:16)</option><option value="1080x1080">1080 × 1080 (1:1)</option><option value="1280x720">1280 × 720 (HD)</option></select></div>
+                <div><label for="render-fps">FPS</label><select id="render-fps"><option value="current">Dari JSON</option><option>24</option><option>30</option><option>60</option></select></div>
+                <div><label for="render-backend">Backend</label><select id="render-backend"><option value="ffmpeg-cpu">FFmpeg CPU</option><option value="fframes-cpu">fframes CPU</option><option value="fframes-gpu">fframes Vulkan</option></select></div>
+                <div><label for="render-codec">Codec</label><select id="render-codec"><option value="h264">H.264</option><option value="h265">H.265</option></select></div>
+                <div><label for="render-encoder">Encoder</label><select id="render-encoder"><option value="software">Software</option><option value="qsv">Intel Quick Sync</option></select></div>
+                <div><label for="render-quality">Kualitas (CRF)</label><input id="render-quality" type="number" min="16" max="36" value="21"></div>
+              </div>
+              <div class="checkbox-row">
+                <input id="audio-ducking" type="checkbox">
+                <label for="audio-ducking">Auto-ducking BGM saat narasi aktif</label>
+              </div>
+              <div class="actions">
+                <button id="preview-render" class="secondary">Render preview</button>
+                <button id="render" class="primary">Render MP4</button>
+              </div>
+            </div>
+
+            <div id="pane-layers" hidden>
+              <div class="layer-add-row">
+                <select id="add-layer-type" aria-label="Tipe layer baru">
+                  <option value="text">+ Teks</option>
+                  <option value="subtitle">+ Subtitle</option>
+                  <option value="shape">+ Bentuk</option>
+                  <option value="counter">+ Counter</option>
+                </select>
+                <button id="add-layer-btn" class="secondary compact-btn" type="button">Tambah layer</button>
+              </div>
+              <div id="layer-list" class="layer-list"></div>
+              <div id="layer-inspector" class="layer-inspector"></div>
+            </div>
+          </article>
+        </aside>
+      </div>
+    </section>
+
+    <section id="queue" data-panel hidden>
+      <div class="section-header"><div><p class="kicker">RENDER</p><h1>Antrean &amp; riwayat</h1></div></div>
+      <div class="editor-grid">
+        <article class="panel"><h2>Job render</h2><div id="jobs"></div></article>
+        <article class="panel"><h2>Preview video</h2>
+          <p id="no-preview" class="muted">Pilih job yang selesai untuk memutar video.</p>
+          <video id="video" controls playsinline preload="metadata" hidden></video>
+          <a class="primary" id="download-mp4" hidden>Ekspor MP4</a>
+          <h2 class="logs-title">Log error</h2><pre id="error-log" class="muted"></pre></article>
+      </div>
+    </section>
+
+    <section id="assets" data-panel hidden>
+      <div class="section-header"><div><p class="kicker">MEDIA LOKAL</p><h1>Perpustakaan aset</h1></div>
+        <button id="library-upload" class="primary" type="button">Unggah media</button></div>
+      <article class="panel">
+        <div class="asset-toolbar">
+          <div><label for="library-query">Cari aset lokal</label><input id="library-query" type="search" placeholder="Nama atau kata kunci"></div>
+          <div><label for="library-kind">Tipe media</label><select id="library-kind">
+            <option value="">Semua</option><option value="image">Gambar</option><option value="video">Video</option><option value="audio">Audio</option><option value="font">Font</option>
+          </select></div>
+          <button id="library-commons" class="secondary" type="button">Cari di Wikimedia Commons</button>
+        </div>
+        <p id="library-status" class="asset-status muted" role="status" aria-live="polite"></p>
+        <div id="asset-list" class="asset-grid"></div>
+        <button id="library-more" class="secondary asset-more" type="button" hidden>Tampilkan lagi</button>
+      </article>
+    </section>
+
+    <section id="hardware" data-panel hidden>
+      <div class="section-header"><div><p class="kicker">TELEMETRI</p><h1>Hardware &amp; benchmark</h1></div></div>
+      <div class="metrics" id="hardware-metrics"></div>
+      <article class="panel benchmark">
+        <h2>Benchmark FFmpeg</h2>
+        <p class="muted">Komposisi CPU dengan H.264 software dan Intel Quick Sync. RTF di atas 1× berarti lebih cepat dari durasi video.</p>
+        <div class="table-wrap"><table><thead><tr><th>Resolusi</th><th>FPS</th><th>Durasi</th><th>Encoder</th><th>Ulangan</th><th>RTF median</th></tr></thead>
+          <tbody id="benchmark-rows"></tbody></table></div>
+      </article>
+      <article class="panel benchmark native-benchmark">
+        <h2>Benchmark native fframes</h2>
+        <p class="muted" id="native-benchmark-status">Komposisi CPU dan Skia/Vulkan dengan H.264.</p>
+        <label for="native-benchmark-encoder">Encoder</label>
+        <select id="native-benchmark-encoder" class="benchmark-encoder"><option value="software">Software</option><option value="qsv">Intel Quick Sync</option></select>
+        <div class="table-wrap"><table><thead><tr><th>Resolusi</th><th>FPS</th><th>Durasi</th><th>Backend</th><th>Ulangan</th><th>RTF median</th></tr></thead>
+          <tbody id="native-benchmark-rows"></tbody></table></div>
+      </article>
+    </section>
+    <p id="global-status" role="status" class="global-status" hidden></p>
+  </main>
+
+  <input type="file" accept=".json,application/json" id="file" hidden>
+  <input type="file" id="asset-upload-file" accept=".png,.jpg,.jpeg,.webp,.mp4,.mov,.webm,.ogv,.wav,.mp3,.m4a,.aac,.flac" multiple hidden>
+
+  <dialog id="asset-dialog" class="asset-dialog" aria-labelledby="asset-dialog-heading">
+    <article class="panel">
+      <div class="asset-dialog-header">
+        <div><h2 id="asset-dialog-heading">Pilih aset</h2><p id="asset-scene-context" class="muted"></p></div>
+        <button id="asset-dialog-close" class="secondary" type="button">Tutup</button>
+      </div>
+      <div id="asset-placement" class="asset-placement" hidden>
+        <label for="asset-visual-action">Saat memilih gambar atau video</label>
+        <select id="asset-visual-action"><option value="replace">Ganti visual utama</option><option value="add">Tambahkan layer visual</option></select>
+      </div>
+      <div class="actions asset-sources" aria-label="Sumber aset">
+        <button id="asset-local-tab" class="secondary" type="button" aria-pressed="true">Pustaka lokal</button>
+        <button id="asset-web-tab" class="secondary" type="button" aria-pressed="false">Wikimedia Commons</button>
+      </div>
+      <div id="asset-local-panel">
+        <div class="asset-toolbar">
+          <div><label for="picker-query">Cari aset lokal</label><input id="picker-query" type="search" placeholder="Nama atau kata kunci"></div>
+          <div><label for="picker-kind">Tipe media</label><select id="picker-kind">
+            <option value="">Semua</option><option value="image">Gambar</option><option value="video">Video</option><option value="audio">Audio</option>
+          </select></div>
+          <button id="picker-upload" class="secondary" type="button">Unggah media</button>
+        </div>
+        <p id="picker-relevance" class="muted asset-status"></p>
+        <div id="picker-assets" class="asset-grid"></div>
+        <button id="picker-more" class="secondary asset-more" type="button" hidden>Tampilkan lagi</button>
+      </div>
+      <div id="asset-web-panel" hidden>
+        <form id="commons-form" class="asset-toolbar">
+          <div><label for="commons-query">Kata kunci</label><input id="commons-query" type="search" required minlength="2" maxlength="160" placeholder="Misalnya flying kite"></div>
+          <div><label for="commons-kind">Tipe media</label><select id="commons-kind">
+            <option value="image">Foto dan grafik</option><option value="video">Video pendek</option>
+          </select></div>
+          <button id="commons-submit" class="primary" type="submit">Cari</button>
+        </form>
+        <div id="commons-assets" class="asset-grid"></div>
+      </div>
+      <p id="asset-dialog-status" class="asset-status muted" role="status" aria-live="polite"></p>
+    </article>
+  </dialog>
+
+  <dialog id="script-dialog" aria-labelledby="script-heading">
+    <form id="script-form" class="panel script-form">
+      <h2 id="script-heading">Impor naskah</h2>
+      <p class="muted">Ubah naskah menjadi adegan, caption, dan narasi siap render.</p>
+      <label for="script-file">File naskah (.txt, .md, .docx)</label>
+      <input id="script-file" type="file" accept=".txt,.md,.docx,text/plain,text/markdown,application/vnd.openxmlformats-officedocument.wordprocessingml.document">
+      <label for="script-text">Atau tempel naskah</label>
+      <textarea id="script-text" rows="4" maxlength="12000" placeholder="Tulis atau tempel naskah di sini"></textarea>
+      <label for="script-title">Judul proyek (opsional)</label>
+      <input id="script-title" maxlength="100" placeholder="Dari judul naskah atau nama file">
+      <div class="fields">
+        <div><label for="script-layout">Format video</label><select id="script-layout">
+          <option value="landscape">Landscape · 16:9</option><option value="portrait">Portrait · 9:16</option>
+        </select></div>
+        <div><label for="script-theme">Tema visual</label><select id="script-theme">
+          <option value="studio">ARKUS Studio (Emas)</option>
+          <option value="ocean">Ocean (Cyan)</option>
+          <option value="emerald">Emerald (Mint)</option>
+          <option value="editorial">Editorial (Hangat)</option>
+        </select></div>
+      </div>
+      <label for="script-voice">Narasi Indonesia</label>
+      <select id="script-voice">
+        <option value="auto">Otomatis · Supertonic F1</option>
+        <option value="F1">Supertonic F1</option>
+        <option value="M1">Supertonic M1</option>
+        <option value="tutur-f1">Tutur Perempuan 1</option>
+        <option value="tutur-f2">Tutur Perempuan 2</option>
+        <option value="tutur-f3">Tutur Perempuan 3</option>
+        <option value="tutur-m1">Tutur Laki-laki</option>
+        <option value="arset">Arset Kusnadi · Audio8 lokal</option>
+        <option value="none">Tanpa suara</option>
+      </select>
+      <p id="script-status" role="status" aria-live="polite"></p>
+      <progress id="script-progress" max="100" value="0" hidden></progress>
+      <div class="actions">
+        <button type="submit" class="primary" id="script-submit">Buat storyboard</button>
+        <button type="button" class="secondary" id="script-cancel-job" hidden>Batalkan</button>
+        <button type="button" class="secondary" id="script-close">Tutup</button>
+      </div>
+    </form>
+  </dialog>
+</body>
+</html>

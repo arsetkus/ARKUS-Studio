@@ -1,0 +1,260 @@
+[
+  {
+    "id": "01-brand",
+    "path": "output/demos/01-brand.mp4",
+    "bytes": 5225062,
+    "frames": 600,
+    "fps": "30/1",
+    "width": 1920,
+    "height": 1080,
+    "duration": 20.0,
+    "audio_duration": 20.0,
+    "audio_rate": 48000,
+    "audio_peak_dbfs": -11.56,
+    "decode": "PASS",
+    "sampled_frames": [
+      "01-brand-01.png",
+      "01-brand-02.png",
+      "01-brand-03.png"
+    ],
+    "estimated_layout_issues": [],
+    "speech_cues": []
+  },
+  {
+    "id": "02-topikini",
+    "path": "output/demos/02-topikini.mp4",
+    "bytes": 9885059,
+    "frames": 1800,
+    "fps": "30/1",
+    "width": 1920,
+    "height": 1080,
+    "duration": 60.0,
+    "audio_duration": 60.0,
+    "audio_rate": 48000,
+    "audio_peak_dbfs": -1.44,
+    "decode": "PASS",
+    "sampled_frames": [
+      "02-topikini-01.png",
+      "02-topikini-02.png",
+      "02-topikini-03.png",
+      "02-topikini-04.png"
+    ],
+    "estimated_layout_issues": [],
+    "speech_cues": [
+      {
+        "asset": "audio/news-1-1.wav",
+        "scheduled_start": 0.75,
+        "measured_delta_ms": 0.0,
+        "correlation": 0.992,
+        "verified": true
+      },
+      {
+        "asset": "audio/news-1-2.wav",
+        "scheduled_start": 4.754,
+        "measured_delta_ms": 0.0,
+        "correlation": 0.991,
+        "verified": true
+      },
+      {
+        "asset": "audio/news-2-1.wav",
+        "scheduled_start": 13.75,
+        "measured_delta_ms": 0.0,
+        "correlation": 0.993,
+        "verified": true
+      },
+      {
+        "asset": "audio/news-2-2.wav",
+        "scheduled_start": 18.198999999999998,
+        "measured_delta_ms": 0.0,
+        "correlation": 0.984,
+        "verified": true
+      },
+      {
+        "asset": "audio/news-2-3.wav",
+        "scheduled_start": 22.296,
+        "measured_delta_ms": 0.0,
+        "correlation": 0.998,
+        "verified": true
+      },
+      {
+        "asset": "audio/news-3-1.wav",
+        "scheduled_start": 29.75,
+        "measured_delta_ms": 0.0,
+        "correlation": 0.991,
+        "verified": true
+      },
+      {
+        "asset": "audio/news-3-2.wav",
+        "scheduled_start": 34.7,
+        "measured_delta_ms": 0.0,
+        "correlation": 0.993,
+        "verified": true
+      },
+      {
+        "asset": "audio/news-3-3.wav",
+        "scheduled_start": 39.791,
+        "measured_delta_ms": 0.0,
+        "correlation": 0.99,
+        "verified": true
+      },
+      {
+        "asset": "audio/news-4-1.wav",
+        "scheduled_start": 46.75,
+        "measured_delta_ms": 0.0,
+        "correlation": 0.987,
+        "verified": true
+      },
+      {
+        "asset": "audio/news-4-2.wav",
+        "scheduled_start": 50.437,
+        "measured_delta_ms": 0.0,
+        "correlation": 0.992,
+        "verified": true
+      }
+    ]
+  },
+  {
+    "id": "03-vertical",
+    "path": "output/demos/03-vertical.mp4",
+    "bytes": 8870454,
+    "frames": 900,
+    "fps": "30/1",
+    "width": 1080,
+    "height": 1920,
+    "duration": 30.0,
+    "audio_duration": 30.0,
+    "audio_rate": 48000,
+    "audio_peak_dbfs": -8.97,
+    "decode": "PASS",
+    "sampled_frames": [
+      "03-vertical-01.png",
+      "03-vertical-02.png",
+      "03-vertical-03.png",
+      "03-vertical-04.png",
+      "03-vertical-05.png"
+    ],
+    "estimated_layout_issues": [],
+    "speech_cues": []
+  },
+  {
+    "id": "04-crypto",
+    "path": "output/demos/04-crypto.mp4",
+    "bytes": 1092609,
+    "frames": 900,
+    "fps": "30/1",
+    "width": 1920,
+    "height": 1080,
+    "duration": 30.0,
+    "audio_duration": 30.0,
+    "audio_rate": 48000,
+    "audio_peak_dbfs": -15.9,
+    "decode": "PASS",
+    "sampled_frames": [
+      "04-crypto-01.png",
+      "04-crypto-02.png",
+      "04-crypto-03.png"
+    ],
+    "estimated_layout_issues": [],
+    "speech_cues": []
+  },
+  {
+    "id": "05-edu",
+    "path": "output/demos/05-edu.mp4",
+    "bytes": 2359679,
+    "frames": 1350,
+    "fps": "30/1",
+    "width": 1920,
+    "height": 1080,
+    "duration": 45.0,
+    "audio_duration": 45.0,
+    "audio_rate": 48000,
+    "audio_peak_dbfs": -3.65,
+    "decode": "PASS",
+    "sampled_frames": [
+      "05-edu-01.png",
+      "05-edu-02.png",
+      "05-edu-03.png",
+      "05-edu-04.png"
+    ],
+    "estimated_layout_issues": [],
+    "speech_cues": [
+      {
+        "asset": "audio/edu-1-1.wav",
+        "scheduled_start": 0.75,
+        "measured_delta_ms": 0.0,
+        "correlation": 0.994,
+        "verified": true
+      },
+      {
+        "asset": "audio/edu-1-2.wav",
+        "scheduled_start": 5.548,
+        "measured_delta_ms": 0.0,
+        "correlation": 0.992,
+        "verified": true
+      },
+      {
+        "asset": "audio/edu-2-1.wav",
+        "scheduled_start": 11.75,
+        "measured_delta_ms": 0.0,
+        "correlation": 0.994,
+        "verified": true
+      },
+      {
+        "asset": "audio/edu-2-2.wav",
+        "scheduled_start": 16.942999999999998,
+        "measured_delta_ms": 0.0,
+        "correlation": 0.992,
+        "verified": true
+      },
+      {
+        "asset": "audio/edu-3-1.wav",
+        "scheduled_start": 23.75,
+        "measured_delta_ms": 0.0,
+        "correlation": 0.993,
+        "verified": true
+      },
+      {
+        "asset": "audio/edu-4-1.wav",
+        "scheduled_start": 33.75,
+        "measured_delta_ms": 0.0,
+        "correlation": 0.993,
+        "verified": true
+      },
+      {
+        "asset": "audio/edu-4-2.wav",
+        "scheduled_start": 37.155,
+        "measured_delta_ms": 0.0,
+        "correlation": 0.988,
+        "verified": true
+      },
+      {
+        "asset": "audio/edu-4-3.wav",
+        "scheduled_start": 42.162,
+        "measured_delta_ms": 0.0,
+        "correlation": 0.987,
+        "verified": true
+      }
+    ]
+  },
+  {
+    "id": "06-open-world",
+    "path": "output/demos/06-open-world.mp4",
+    "bytes": 3311525,
+    "frames": 1800,
+    "fps": "60/1",
+    "width": 1920,
+    "height": 1080,
+    "duration": 30.0,
+    "audio_duration": 30.0,
+    "audio_rate": 48000,
+    "audio_peak_dbfs": -9.39,
+    "decode": "PASS",
+    "sampled_frames": [
+      "06-open-world-01.png",
+      "06-open-world-02.png",
+      "06-open-world-03.png"
+    ],
+    "estimated_layout_issues": [],
+    "speech_cues": []
+  }
+]

@@ -1,0 +1,151 @@
+"""End-to-end tests for ARKUS Creative Studio (LLM Producer + Gaps + Audio Studio + Video Engine)."""
+from __future__ import annotations
+
+import shutil
+import time
+import unittest
+from pathlib import Path
+
+from engine.project import ASSETS
+from engine.render import describe_file
+from studio.config import OUTPUT_DIR, SESSIONS_DIR
+from studio.server import (
+    AutoVisualRequest,
+    ChatRequest,
+    PlanRequest,
+    ProduceRequest,
+    VoicePreviewRequest,
+    create_app,
+)
+
+
+class TestCreativeStudio(unittest.TestCase):
+    def test_chat_gaps_auto_visual_and_end_to_end_production(self) -> None:
+        app = create_app()
+        routes = {r.path: r.endpoint for r in app.routes if hasattr(r, "endpoint")}
+        created_assets: list[Path] = []
+        session_id: str | None = None
+        job_id: str | None = None
+        voice_clip_dir: Path | None = None
+
+        try:
+            health = routes["/api/studio/health"]()
+            self.assertTrue(health["ok"])
+            self.assertTrue(health["video_ready"])
+
+            boot = routes["/api/studio/bootstrap"]()
+            self.assertGreaterEqual(len(boot["formats"]), 3)
+            self.assertGreaterEqual(len(boot["moods"]), 5)
+            self.assertTrue(any(v["id"] == "tutur-f1" for v in boot["voices"]))
+
+            # 1. Discuss initial idea with AI Producer
+            chat1 = routes["/api/studio/chat"](
+                ChatRequest(
+                    message="Buatkan video TikTok promosi kedai kopi hangat kekinian",
+                    history=[],
+                    plan={},
+                )
+            )
+            self.assertTrue(chat1["ok"])
+            session_id = chat1["session_id"]
+            plan = chat1["plan"]
+            self.assertEqual(plan["format"], "portrait")
+            self.assertGreaterEqual(len(plan["shots"]), 3)
+            self.assertFalse(chat1["gaps"]["ready"])
+            self.assertGreater(chat1["gaps"]["blocking_count"], 0)
+
+            # 2. Iterative discussion: switch to Minang dialect & shorten to 3 shots
+            chat2 = routes["/api/studio/chat"](
+                ChatRequest(
+                    session_id=session_id,
+                    message="Pakai dialek Minang Padang dan persingkat videonya",
+                    history=[
+                        {"role": "user", "content": "Buatkan video TikTok promosi kedai kopi"},
+                        {"role": "assistant", "content": chat1["reply"]},
+                    ],
+                    plan=plan,
+                )
+            )
+            plan = chat2["plan"]
+            self.assertEqual(plan["dialect"], "padang")
+            self.assertEqual(len(plan["shots"]), 3)
+
+            # 3. Check voice cloning gap when user asks for "Suara Saya"
+            plan_clone = {**plan, "voice_id": "voice-clone-needed"}
+            gaps_clone = routes["/api/studio/gaps"](PlanRequest(plan=plan_clone))
+            self.assertTrue(any(g["kind"] == "voice_profile" for g in gaps_clone["gaps"]["gaps"]))
+
+            # 4. Audition one shot voice via Audio Studio
+            preview_voice = routes["/api/studio/voice/preview"](
+                VoicePreviewRequest(
+                    text="Halo teman-teman, kopi ini enak sekali!",
+                    voice_id="tutur-f1",
+                    dialect="padang",
+                    mood=plan["mood"],
+                )
+            )
+            self.assertTrue(preview_voice["ok"])
+            self.assertGreater(preview_voice["duration_sec"], 0.4)
+            clip_resp = routes["/api/studio/clips/{clip_id}/audio"](preview_voice["clip_id"])
+            voice_clip_dir = Path(clip_resp.path).parent
+            self.assertTrue(Path(clip_resp.path).is_file())
+
+            # 5. Fill missing shot visuals using Auto Visual Card Generator (except last shot text_only)
+            for idx, shot in enumerate(plan["shots"]):
+                if idx == len(plan["shots"]) - 1:
+                    shot["visual_mode"] = "text_only"
+                    continue
+                res_vis = routes["/api/studio/auto-visual"](
+                    AutoVisualRequest(
+                        title=shot["title"],
+                        visual_description=shot["visual_description"],
+                        mood=plan["mood"],
+                        format=plan["format"],
+                        shot_index=idx,
+                    )
+                )
+                self.assertTrue(res_vis["ok"])
+                src = res_vis["asset"]["src"]
+                created_assets.append((ASSETS / src).parent)
+                shot["asset_src"] = src
+                shot["asset_kind"] = "image"
+                shot["visual_mode"] = "card"
+
+            gaps_ready = routes["/api/studio/gaps"](PlanRequest(plan=plan))
+            self.assertTrue(gaps_ready["gaps"]["ready"], gaps_ready["gaps"])
+
+            # 6. Produce final preview MP4 (Audio Studio + Video Engine combined)
+            prod = routes["/api/studio/produce"](ProduceRequest(plan=plan, preview=True))
+            job_id = prod["job"]["job_id"]
+            job = prod["job"]
+            for _ in range(180):
+                current = routes["/api/studio/jobs/{job_id}"](job_id)["job"]
+                if current["status"] in {"completed", "failed", "cancelled"}:
+                    job = current
+                    break
+                time.sleep(0.3)
+
+            self.assertEqual(job["status"], "completed", job)
+            video_resp = routes["/api/studio/jobs/{job_id}/video"](job_id, download=0)
+            out_mp4 = Path(video_resp.path)
+            self.assertTrue(out_mp4.is_file())
+            probe = describe_file(out_mp4, count=True)
+            streams = {s["codec_type"]: s for s in probe["streams"]}
+            self.assertIn("video", streams)
+            self.assertIn("audio", streams)
+            self.assertGreater(int(streams["video"]["nb_read_frames"]), 30)
+        finally:
+            app.state.jobs.shutdown()
+            app.state.audio_engine.shutdown()
+            for folder in created_assets:
+                shutil.rmtree(folder, ignore_errors=True)
+            if voice_clip_dir and voice_clip_dir.is_dir():
+                shutil.rmtree(voice_clip_dir, ignore_errors=True)
+            if session_id:
+                (SESSIONS_DIR / f"{session_id}.json").unlink(missing_ok=True)
+            if job_id:
+                (OUTPUT_DIR / f"{job_id}.mp4").unlink(missing_ok=True)
+
+
+if __name__ == "__main__":
+    unittest.main(verbosity=2)

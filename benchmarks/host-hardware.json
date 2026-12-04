@@ -1,0 +1,25 @@
+{
+  "cpu": {
+    "Name": "13th Gen Intel(R) Core(TM) i7-1355U",
+    "NumberOfCores": 10,
+    "NumberOfLogicalProcessors": 12
+  },
+  "gpu": [
+    {
+      "Name": "Sharing Monitor",
+      "DriverVersion": "17.1.40.460",
+      "AdapterCompatibility": "cvte"
+    },
+    {
+      "Name": "Intel(R) UHD Graphics",
+      "DriverVersion": "31.0.101.5333",
+      "AdapterCompatibility": "Intel Corporation"
+    }
+  ],
+  "ram": 16778567680,
+  "storage": {
+    "FriendlyName": "KINGSTON SNV2S1000G",
+    "MediaType": "SSD",
+    "Size": 1000204886016
+  }
+}

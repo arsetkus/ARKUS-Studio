@@ -1,0 +1,264 @@
+{
+  "schemaVersion": 1,
+  "project": "ARKUS Brand Motion Graphics",
+  "description": "Wordmark, gerak tipografi, orbit dan partikel.",
+  "language": "id",
+  "branding": {
+    "name": "ARKUS",
+    "accent": "#F5C86A"
+  },
+  "resolution": {
+    "width": 1920,
+    "height": 1080
+  },
+  "fps": 30,
+  "duration": 20,
+  "scenes": [
+    {
+      "name": "ARKUS  /  MOTION IDENTITY",
+      "duration": 6,
+      "background": "#0F0D0D",
+      "transition": "fade",
+      "layers": [
+        {
+          "type": "image",
+          "src": "art/orbit.jpg",
+          "x": 0,
+          "y": 0,
+          "width": 1,
+          "height": 1,
+          "zoom": 1.08
+        },
+        {
+          "type": "audio",
+          "src": "audio/brand.wav",
+          "offset": 0,
+          "volume": 1
+        },
+        {
+          "type": "shape",
+          "x": 0.075,
+          "y": 0.16,
+          "width": 0.053,
+          "height": 0.008,
+          "color": "#F5C86A"
+        },
+        {
+          "type": "text",
+          "content": "ARKUS  /  MOTION IDENTITY",
+          "x": 0.075,
+          "y": 0.195,
+          "size": 0.028,
+          "color": "#F5C86A",
+          "font": "mono",
+          "animation": "fadeIn"
+        },
+        {
+          "type": "text",
+          "content": "ARKUS",
+          "x": 0.075,
+          "y": 0.3,
+          "size": 0.198,
+          "color": "#F7F3EB",
+          "font": "bold",
+          "animation": "rise",
+          "start": 0.22
+        },
+        {
+          "type": "text",
+          "content": "Studio, data, dan cerita.",
+          "x": 0.078,
+          "y": 0.72,
+          "size": 0.051,
+          "color": "#F7F3EB",
+          "font": "light",
+          "animation": "rise",
+          "start": 0.82
+        },
+        {
+          "type": "shape",
+          "x": 0.076,
+          "y": 0.845,
+          "width": 0.37,
+          "height": 0.004,
+          "color": "#845C32"
+        },
+        {
+          "type": "text",
+          "content": "VIDEO ENGINE",
+          "x": 0.077,
+          "y": 0.875,
+          "size": 0.022,
+          "color": "#A8A69F",
+          "font": "mono"
+        }
+      ]
+    },
+    {
+      "name": "ONE SYSTEM  /  MANY STORIES",
+      "duration": 7,
+      "background": "#0F0D0D",
+      "transition": "fade",
+      "layers": [
+        {
+          "type": "image",
+          "src": "art/orbit.jpg",
+          "x": 0,
+          "y": 0,
+          "width": 1,
+          "height": 1,
+          "zoom": 1.08
+        },
+        {
+          "type": "audio",
+          "src": "audio/brand.wav",
+          "offset": 6,
+          "volume": 1
+        },
+        {
+          "type": "shape",
+          "x": 0.075,
+          "y": 0.16,
+          "width": 0.053,
+          "height": 0.008,
+          "color": "#F5C86A"
+        },
+        {
+          "type": "text",
+          "content": "ONE SYSTEM  /  MANY STORIES",
+          "x": 0.075,
+          "y": 0.195,
+          "size": 0.028,
+          "color": "#F5C86A",
+          "font": "mono",
+          "animation": "fadeIn"
+        },
+        {
+          "type": "text",
+          "content": "Dari ide\nke layar",
+          "x": 0.075,
+          "y": 0.3,
+          "size": 0.142,
+          "color": "#F7F3EB",
+          "font": "bold",
+          "animation": "rise",
+          "start": 0.22
+        },
+        {
+          "type": "text",
+          "content": "Satu alur kerja, banyak kemungkinan.",
+          "x": 0.078,
+          "y": 0.72,
+          "size": 0.051,
+          "color": "#F7F3EB",
+          "font": "light",
+          "animation": "rise",
+          "start": 0.82
+        },
+        {
+          "type": "shape",
+          "x": 0.076,
+          "y": 0.845,
+          "width": 0.37,
+          "height": 0.004,
+          "color": "#845C32"
+        },
+        {
+          "type": "text",
+          "content": "VIDEO ENGINE",
+          "x": 0.077,
+          "y": 0.875,
+          "size": 0.022,
+          "color": "#A8A69F",
+          "font": "mono"
+        }
+      ]
+    },
+    {
+      "name": "ARKUS  /  VIDEO ENGINE",
+      "duration": 7,
+      "background": "#0F0D0D",
+      "transition": "fade",
+      "layers": [
+        {
+          "type": "image",
+          "src": "art/orbit.jpg",
+          "x": 0,
+          "y": 0,
+          "width": 1,
+          "height": 1,
+          "zoom": 1.08
+        },
+        {
+          "type": "audio",
+          "src": "audio/brand.wav",
+          "offset": 13,
+          "volume": 1
+        },
+        {
+          "type": "shape",
+          "x": 0.075,
+          "y": 0.16,
+          "width": 0.053,
+          "height": 0.008,
+          "color": "#F5C86A"
+        },
+        {
+          "type": "text",
+          "content": "ARKUS  /  VIDEO ENGINE",
+          "x": 0.075,
+          "y": 0.195,
+          "size": 0.028,
+          "color": "#F5C86A",
+          "font": "mono",
+          "animation": "fadeIn"
+        },
+        {
+          "type": "text",
+          "content": "ARKUS",
+          "x": 0.075,
+          "y": 0.3,
+          "size": 0.198,
+          "color": "#F7F3EB",
+          "font": "bold",
+          "animation": "rise",
+          "start": 0.22
+        },
+        {
+          "type": "text",
+          "content": "Membuat Segalanya jadi Mudah",
+          "x": 0.078,
+          "y": 0.72,
+          "size": 0.051,
+          "color": "#F7F3EB",
+          "font": "light",
+          "animation": "rise",
+          "start": 0.82
+        },
+        {
+          "type": "shape",
+          "x": 0.076,
+          "y": 0.845,
+          "width": 0.37,
+          "height": 0.004,
+          "color": "#845C32"
+        },
+        {
+          "type": "text",
+          "content": "VIDEO ENGINE",
+          "x": 0.077,
+          "y": 0.875,
+          "size": 0.022,
+          "color": "#A8A69F",
+          "font": "mono"
+        }
+      ]
+    }
+  ],
+  "export": {
+    "format": "mp4",
+    "codec": "h264",
+    "encoder": "software",
+    "quality": 20
+  }
+}

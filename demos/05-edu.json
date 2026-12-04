@@ -1,0 +1,628 @@
+{
+  "schemaVersion": 1,
+  "project": "ARKUS Edu Explainer",
+  "description": "Infografik siklus air dan kuis pilihan ganda.",
+  "language": "id",
+  "branding": {
+    "name": "ARKUS",
+    "accent": "#78DEEF"
+  },
+  "resolution": {
+    "width": 1920,
+    "height": 1080
+  },
+  "fps": 30,
+  "duration": 45,
+  "scenes": [
+    {
+      "name": "01  /  PENGUAPAN",
+      "duration": 11,
+      "background": "#0D1A2A",
+      "transition": "fade",
+      "layers": [
+        {
+          "type": "audio",
+          "src": "audio/edu.wav",
+          "offset": 0,
+          "volume": 0.42
+        },
+        {
+          "type": "shape",
+          "x": 0.055,
+          "y": 0.098,
+          "width": 0.055,
+          "height": 0.006,
+          "color": "#78DEEF"
+        },
+        {
+          "type": "text",
+          "content": "ARKUS EDU",
+          "x": 0.055,
+          "y": 0.125,
+          "size": 0.036,
+          "color": "#F7F3EB",
+          "font": "mono"
+        },
+        {
+          "type": "text",
+          "content": "IPA  /  SIKLUS AIR",
+          "x": 0.94,
+          "y": 0.129,
+          "size": 0.028,
+          "color": "#78DEEF",
+          "font": "mono",
+          "align": "right"
+        },
+        {
+          "type": "text",
+          "content": "01  /  PENGUAPAN",
+          "x": 0.055,
+          "y": 0.269,
+          "size": 0.029,
+          "color": "#78DEEF",
+          "font": "mono"
+        },
+        {
+          "type": "text",
+          "content": "Dari laut\nke langit",
+          "x": 0.055,
+          "y": 0.353,
+          "size": 0.095,
+          "color": "#F7F3EB",
+          "font": "bold",
+          "animation": "rise"
+        },
+        {
+          "type": "image",
+          "src": "art/cycle.png",
+          "x": 0.49,
+          "y": 0.235,
+          "width": 0.453,
+          "height": 0.552,
+          "fit": "contain",
+          "animation": "rise"
+        },
+        {
+          "type": "text",
+          "content": "ENERGI MATAHARI",
+          "x": 0.055,
+          "y": 0.644,
+          "size": 0.029,
+          "color": "#A8CBDD",
+          "font": "mono",
+          "animation": "fadeIn",
+          "start": 0.6
+        },
+        {
+          "type": "subtitle",
+          "content": "Air di permukaan berubah menjadi uap ketika menerima panas.",
+          "x": 0.5,
+          "y": 0.885,
+          "size": 0.039,
+          "start": 0.75,
+          "end": 5.298
+        },
+        {
+          "type": "audio",
+          "src": "audio/edu-1-1.wav",
+          "offset": 0,
+          "volume": 1.2,
+          "start": 0.75,
+          "end": 5.298
+        },
+        {
+          "type": "subtitle",
+          "content": "Proses ini disebut penguapan.",
+          "x": 0.5,
+          "y": 0.885,
+          "size": 0.039,
+          "start": 5.548,
+          "end": 8.799
+        },
+        {
+          "type": "audio",
+          "src": "audio/edu-1-2.wav",
+          "offset": 0,
+          "volume": 1.2,
+          "start": 5.548,
+          "end": 8.799
+        }
+      ]
+    },
+    {
+      "name": "02  /  KONDENSASI",
+      "duration": 12,
+      "background": "#0D1A2A",
+      "transition": "fade",
+      "layers": [
+        {
+          "type": "audio",
+          "src": "audio/edu.wav",
+          "offset": 11,
+          "volume": 0.42
+        },
+        {
+          "type": "shape",
+          "x": 0.055,
+          "y": 0.098,
+          "width": 0.055,
+          "height": 0.006,
+          "color": "#78DEEF"
+        },
+        {
+          "type": "text",
+          "content": "ARKUS EDU",
+          "x": 0.055,
+          "y": 0.125,
+          "size": 0.036,
+          "color": "#F7F3EB",
+          "font": "mono"
+        },
+        {
+          "type": "text",
+          "content": "IPA  /  SIKLUS AIR",
+          "x": 0.94,
+          "y": 0.129,
+          "size": 0.028,
+          "color": "#78DEEF",
+          "font": "mono",
+          "align": "right"
+        },
+        {
+          "type": "text",
+          "content": "02  /  KONDENSASI",
+          "x": 0.055,
+          "y": 0.269,
+          "size": 0.029,
+          "color": "#78DEEF",
+          "font": "mono"
+        },
+        {
+          "type": "text",
+          "content": "Dari uap\nke awan",
+          "x": 0.055,
+          "y": 0.353,
+          "size": 0.095,
+          "color": "#F7F3EB",
+          "font": "bold",
+          "animation": "rise"
+        },
+        {
+          "type": "image",
+          "src": "art/cycle.png",
+          "x": 0.49,
+          "y": 0.235,
+          "width": 0.453,
+          "height": 0.552,
+          "fit": "contain",
+          "animation": "rise"
+        },
+        {
+          "type": "text",
+          "content": "UDARA MENDINGIN",
+          "x": 0.055,
+          "y": 0.644,
+          "size": 0.029,
+          "color": "#A8CBDD",
+          "font": "mono",
+          "animation": "fadeIn",
+          "start": 0.6
+        },
+        {
+          "type": "subtitle",
+          "content": "Saat udara mendingin, sebagian uap berubah menjadi titik air.",
+          "x": 0.5,
+          "y": 0.885,
+          "size": 0.039,
+          "start": 0.75,
+          "end": 5.693
+        },
+        {
+          "type": "audio",
+          "src": "audio/edu-2-1.wav",
+          "offset": 0,
+          "volume": 1.2,
+          "start": 0.75,
+          "end": 5.693
+        },
+        {
+          "type": "subtitle",
+          "content": "Titik air kecil berkumpul membentuk awan.",
+          "x": 0.5,
+          "y": 0.885,
+          "size": 0.039,
+          "start": 5.943,
+          "end": 9.424
+        },
+        {
+          "type": "audio",
+          "src": "audio/edu-2-2.wav",
+          "offset": 0,
+          "volume": 1.2,
+          "start": 5.943,
+          "end": 9.424
+        }
+      ]
+    },
+    {
+      "name": "03  /  KUIS SINGKAT",
+      "duration": 10,
+      "background": "#0D1A2A",
+      "transition": "fade",
+      "layers": [
+        {
+          "type": "audio",
+          "src": "audio/edu.wav",
+          "offset": 23,
+          "volume": 0.42
+        },
+        {
+          "type": "shape",
+          "x": 0.055,
+          "y": 0.098,
+          "width": 0.055,
+          "height": 0.006,
+          "color": "#78DEEF"
+        },
+        {
+          "type": "text",
+          "content": "ARKUS EDU",
+          "x": 0.055,
+          "y": 0.125,
+          "size": 0.036,
+          "color": "#F7F3EB",
+          "font": "mono"
+        },
+        {
+          "type": "text",
+          "content": "IPA  /  SIKLUS AIR",
+          "x": 0.94,
+          "y": 0.129,
+          "size": 0.028,
+          "color": "#78DEEF",
+          "font": "mono",
+          "align": "right"
+        },
+        {
+          "type": "text",
+          "content": "03  /  KUIS SINGKAT",
+          "x": 0.055,
+          "y": 0.269,
+          "size": 0.029,
+          "color": "#78DEEF",
+          "font": "mono"
+        },
+        {
+          "type": "text",
+          "content": "Manakah yang\nterjadi?",
+          "x": 0.055,
+          "y": 0.353,
+          "size": 0.095,
+          "color": "#F7F3EB",
+          "font": "bold",
+          "animation": "rise"
+        },
+        {
+          "type": "shape",
+          "x": 0.536,
+          "y": 0.278,
+          "width": 0.385,
+          "height": 0.099,
+          "color": "#1B344D",
+          "start": 0.8
+        },
+        {
+          "type": "text",
+          "content": "A  Penguapan",
+          "x": 0.557,
+          "y": 0.30100000000000005,
+          "size": 0.051,
+          "color": "#F7F3EB",
+          "font": "bold",
+          "start": 0.8,
+          "animation": "slideLeft"
+        },
+        {
+          "type": "shape",
+          "x": 0.536,
+          "y": 0.405,
+          "width": 0.385,
+          "height": 0.099,
+          "color": "#1B344D",
+          "start": 1.1400000000000001
+        },
+        {
+          "type": "text",
+          "content": "B  Kondensasi",
+          "x": 0.557,
+          "y": 0.42800000000000005,
+          "size": 0.051,
+          "color": "#F7F3EB",
+          "font": "bold",
+          "start": 1.1400000000000001,
+          "animation": "slideLeft"
+        },
+        {
+          "type": "shape",
+          "x": 0.536,
+          "y": 0.532,
+          "width": 0.385,
+          "height": 0.099,
+          "color": "#1B344D",
+          "start": 1.48
+        },
+        {
+          "type": "text",
+          "content": "C  Pembekuan",
+          "x": 0.557,
+          "y": 0.555,
+          "size": 0.051,
+          "color": "#F7F3EB",
+          "font": "bold",
+          "start": 1.48,
+          "animation": "slideLeft"
+        },
+        {
+          "type": "shape",
+          "x": 0.539,
+          "y": 0.703,
+          "width": 0.061,
+          "height": 0.009,
+          "color": "#78DEEF",
+          "end": 5.5
+        },
+        {
+          "type": "text",
+          "content": "5",
+          "x": 0.929,
+          "y": 0.682,
+          "size": 0.058,
+          "color": "#78DEEF",
+          "font": "mono",
+          "align": "right",
+          "start": 4.5,
+          "end": 5.5
+        },
+        {
+          "type": "shape",
+          "x": 0.612,
+          "y": 0.703,
+          "width": 0.061,
+          "height": 0.009,
+          "color": "#78DEEF",
+          "end": 6.5
+        },
+        {
+          "type": "text",
+          "content": "4",
+          "x": 0.929,
+          "y": 0.682,
+          "size": 0.058,
+          "color": "#78DEEF",
+          "font": "mono",
+          "align": "right",
+          "start": 5.5,
+          "end": 6.5
+        },
+        {
+          "type": "shape",
+          "x": 0.685,
+          "y": 0.703,
+          "width": 0.061,
+          "height": 0.009,
+          "color": "#78DEEF",
+          "end": 7.5
+        },
+        {
+          "type": "text",
+          "content": "3",
+          "x": 0.929,
+          "y": 0.682,
+          "size": 0.058,
+          "color": "#78DEEF",
+          "font": "mono",
+          "align": "right",
+          "start": 6.5,
+          "end": 7.5
+        },
+        {
+          "type": "shape",
+          "x": 0.758,
+          "y": 0.703,
+          "width": 0.061,
+          "height": 0.009,
+          "color": "#78DEEF",
+          "end": 8.5
+        },
+        {
+          "type": "text",
+          "content": "2",
+          "x": 0.929,
+          "y": 0.682,
+          "size": 0.058,
+          "color": "#78DEEF",
+          "font": "mono",
+          "align": "right",
+          "start": 7.5,
+          "end": 8.5
+        },
+        {
+          "type": "shape",
+          "x": 0.831,
+          "y": 0.703,
+          "width": 0.061,
+          "height": 0.009,
+          "color": "#78DEEF",
+          "end": 9.5
+        },
+        {
+          "type": "text",
+          "content": "1",
+          "x": 0.929,
+          "y": 0.682,
+          "size": 0.058,
+          "color": "#78DEEF",
+          "font": "mono",
+          "align": "right",
+          "start": 8.5,
+          "end": 9.5
+        },
+        {
+          "type": "subtitle",
+          "content": "Apa nama proses ketika uap berubah menjadi titik air?",
+          "x": 0.5,
+          "y": 0.885,
+          "size": 0.039,
+          "start": 0.75,
+          "end": 5.03
+        },
+        {
+          "type": "audio",
+          "src": "audio/edu-3-1.wav",
+          "offset": 0,
+          "volume": 1.2,
+          "start": 0.75,
+          "end": 5.03
+        }
+      ]
+    },
+    {
+      "name": "04  /  JAWABAN",
+      "duration": 12,
+      "background": "#0D1A2A",
+      "transition": "fade",
+      "layers": [
+        {
+          "type": "audio",
+          "src": "audio/edu.wav",
+          "offset": 33,
+          "volume": 0.42
+        },
+        {
+          "type": "shape",
+          "x": 0.055,
+          "y": 0.098,
+          "width": 0.055,
+          "height": 0.006,
+          "color": "#78DEEF"
+        },
+        {
+          "type": "text",
+          "content": "ARKUS EDU",
+          "x": 0.055,
+          "y": 0.125,
+          "size": 0.036,
+          "color": "#F7F3EB",
+          "font": "mono"
+        },
+        {
+          "type": "text",
+          "content": "IPA  /  SIKLUS AIR",
+          "x": 0.94,
+          "y": 0.129,
+          "size": 0.028,
+          "color": "#78DEEF",
+          "font": "mono",
+          "align": "right"
+        },
+        {
+          "type": "text",
+          "content": "04  /  JAWABAN",
+          "x": 0.055,
+          "y": 0.269,
+          "size": 0.029,
+          "color": "#78DEEF",
+          "font": "mono"
+        },
+        {
+          "type": "text",
+          "content": "B. Kondensasi",
+          "x": 0.055,
+          "y": 0.353,
+          "size": 0.095,
+          "color": "#F7F3EB",
+          "font": "bold",
+          "animation": "rise"
+        },
+        {
+          "type": "image",
+          "src": "art/cycle.png",
+          "x": 0.49,
+          "y": 0.235,
+          "width": 0.453,
+          "height": 0.552,
+          "fit": "contain",
+          "animation": "rise"
+        },
+        {
+          "type": "text",
+          "content": "AIR KEMBALI KE PERMUKAAN",
+          "x": 0.055,
+          "y": 0.644,
+          "size": 0.029,
+          "color": "#A8CBDD",
+          "font": "mono",
+          "animation": "fadeIn",
+          "start": 0.6
+        },
+        {
+          "type": "subtitle",
+          "content": "Jawabannya adalah kondensasi.",
+          "x": 0.5,
+          "y": 0.885,
+          "size": 0.039,
+          "start": 0.75,
+          "end": 3.905
+        },
+        {
+          "type": "audio",
+          "src": "audio/edu-4-1.wav",
+          "offset": 0,
+          "volume": 1.2,
+          "start": 0.75,
+          "end": 3.905
+        },
+        {
+          "type": "subtitle",
+          "content": "Ketika titik air membesar, air dapat jatuh sebagai hujan.",
+          "x": 0.5,
+          "y": 0.885,
+          "size": 0.039,
+          "start": 4.155,
+          "end": 8.912
+        },
+        {
+          "type": "audio",
+          "src": "audio/edu-4-2.wav",
+          "offset": 0,
+          "volume": 1.2,
+          "start": 4.155,
+          "end": 8.912
+        },
+        {
+          "type": "subtitle",
+          "content": "Siklus air pun berlanjut.",
+          "x": 0.5,
+          "y": 0.885,
+          "size": 0.039,
+          "start": 9.162,
+          "end": 11.46
+        },
+        {
+          "type": "audio",
+          "src": "audio/edu-4-3.wav",
+          "offset": 0,
+          "volume": 1.2,
+          "start": 9.162,
+          "end": 11.46
+        }
+      ]
+    }
+  ],
+  "export": {
+    "format": "mp4",
+    "codec": "h264",
+    "encoder": "software",
+    "quality": 20
+  }
+}

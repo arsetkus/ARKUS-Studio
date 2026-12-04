@@ -1,0 +1,11 @@
+__pycache__/
+*.pyc
+.runtime/
+logs/
+projects/
+output/
+upstream/
+assets/generated-voice/
+assets/audio-studio/
+assets/library/
+

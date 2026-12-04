@@ -1,0 +1,900 @@
+{
+  "schemaVersion": 1,
+  "project": "ARKUS Crypto Data Visualization",
+  "description": "Dashboard OHLC dan counter berlabel DEMO.",
+  "language": "id",
+  "branding": {
+    "name": "ARKUS",
+    "accent": "#56EBB3"
+  },
+  "resolution": {
+    "width": 1920,
+    "height": 1080
+  },
+  "fps": 30,
+  "duration": 30,
+  "scenes": [
+    {
+      "name": "Window 1",
+      "duration": 10,
+      "background": "#0A121A",
+      "transition": "cut",
+      "layers": [
+        {
+          "type": "audio",
+          "src": "audio/crypto.wav",
+          "offset": 0,
+          "volume": 0.68
+        },
+        {
+          "type": "shape",
+          "x": 0.048,
+          "y": 0.055,
+          "width": 0.906,
+          "height": 0.004,
+          "color": "#2C5251"
+        },
+        {
+          "type": "text",
+          "content": "ARKUS  /  MARKET LAB",
+          "x": 0.048,
+          "y": 0.087,
+          "size": 0.037,
+          "color": "#F7F3EB",
+          "font": "mono"
+        },
+        {
+          "type": "text",
+          "content": "DEMO  /  DATA SIMULASI",
+          "x": 0.945,
+          "y": 0.091,
+          "size": 0.028,
+          "color": "#56EBB3",
+          "font": "mono",
+          "align": "right"
+        },
+        {
+          "type": "shape",
+          "x": 0.045,
+          "y": 0.278,
+          "width": 0.683,
+          "height": 0.53,
+          "color": "#111F26"
+        },
+        {
+          "type": "shape",
+          "x": 0.751,
+          "y": 0.278,
+          "width": 0.203,
+          "height": 0.53,
+          "color": "#111F26"
+        },
+        {
+          "type": "text",
+          "content": "ARK / USD  •  OHLC",
+          "x": 0.069,
+          "y": 0.303,
+          "size": 0.03,
+          "color": "#78DEEF",
+          "font": "mono"
+        },
+        {
+          "type": "text",
+          "content": "LAST PRICE",
+          "x": 0.774,
+          "y": 0.342,
+          "size": 0.03,
+          "color": "#97ABA9",
+          "font": "mono"
+        },
+        {
+          "type": "counter",
+          "x": 0.773,
+          "y": 0.42,
+          "size": 0.103,
+          "color": "#56EBB3",
+          "font": "mono",
+          "from": 221,
+          "to": 241,
+          "start": 0.45,
+          "end": 9.97
+        },
+        {
+          "type": "text",
+          "content": "USD  ·  WINDOW 1/3",
+          "x": 0.774,
+          "y": 0.565,
+          "size": 0.025,
+          "color": "#F7F3EB",
+          "font": "mono"
+        },
+        {
+          "type": "text",
+          "content": "DATA FIKTIF / TIDAK UNTUK KEPUTUSAN TRADING",
+          "x": 0.05,
+          "y": 0.872,
+          "size": 0.026,
+          "color": "#8BA2AC",
+          "font": "mono"
+        },
+        {
+          "type": "shape",
+          "x": 0.068,
+          "y": 0.371,
+          "width": 0.633,
+          "height": 0.004,
+          "color": "#263741"
+        },
+        {
+          "type": "shape",
+          "x": 0.068,
+          "y": 0.483,
+          "width": 0.633,
+          "height": 0.004,
+          "color": "#263741"
+        },
+        {
+          "type": "shape",
+          "x": 0.068,
+          "y": 0.595,
+          "width": 0.633,
+          "height": 0.004,
+          "color": "#263741"
+        },
+        {
+          "type": "shape",
+          "x": 0.068,
+          "y": 0.7070000000000001,
+          "width": 0.633,
+          "height": 0.004,
+          "color": "#263741"
+        },
+        {
+          "type": "shape",
+          "x": 0.115,
+          "y": 0.5358947368421052,
+          "width": 0.004,
+          "height": 0.1274736842105264,
+          "color": "#56EBB3",
+          "start": 0.4
+        },
+        {
+          "type": "shape",
+          "x": 0.099,
+          "y": 0.5632105263157895,
+          "width": 0.036,
+          "height": 0.07284210526315782,
+          "color": "#56EBB3",
+          "start": 0.4
+        },
+        {
+          "type": "shape",
+          "x": 0.19,
+          "y": 0.5358947368421052,
+          "width": 0.004,
+          "height": 0.054631578947368475,
+          "color": "#FF4055",
+          "start": 1.26
+        },
+        {
+          "type": "shape",
+          "x": 0.174,
+          "y": 0.5632105263157895,
+          "width": 0.036,
+          "height": 0.018210526315789455,
+          "color": "#FF4055",
+          "start": 1.26
+        },
+        {
+          "type": "shape",
+          "x": 0.265,
+          "y": 0.5541052631578948,
+          "width": 0.004,
+          "height": 0.07284210526315782,
+          "color": "#FF4055",
+          "start": 2.12
+        },
+        {
+          "type": "shape",
+          "x": 0.249,
+          "y": 0.581421052631579,
+          "width": 0.036,
+          "height": 0.018210526315789455,
+          "color": "#FF4055",
+          "start": 2.12
+        },
+        {
+          "type": "shape",
+          "x": 0.33999999999999997,
+          "y": 0.5905263157894737,
+          "width": 0.004,
+          "height": 0.0637368421052632,
+          "color": "#FF4055",
+          "start": 2.98
+        },
+        {
+          "type": "shape",
+          "x": 0.32399999999999995,
+          "y": 0.5996315789473684,
+          "width": 0.036,
+          "height": 0.018210526315789455,
+          "color": "#FF4055",
+          "start": 2.98
+        },
+        {
+          "type": "shape",
+          "x": 0.41500000000000004,
+          "y": 0.5449999999999999,
+          "width": 0.004,
+          "height": 0.10015789473684211,
+          "color": "#56EBB3",
+          "start": 3.84
+        },
+        {
+          "type": "shape",
+          "x": 0.399,
+          "y": 0.5541052631578948,
+          "width": 0.036,
+          "height": 0.06373684210526309,
+          "color": "#56EBB3",
+          "start": 3.84
+        },
+        {
+          "type": "shape",
+          "x": 0.49,
+          "y": 0.4721578947368421,
+          "width": 0.004,
+          "height": 0.10015789473684211,
+          "color": "#56EBB3",
+          "start": 4.7
+        },
+        {
+          "type": "shape",
+          "x": 0.474,
+          "y": 0.48126315789473684,
+          "width": 0.036,
+          "height": 0.07284210526315793,
+          "color": "#56EBB3",
+          "start": 4.7
+        },
+        {
+          "type": "shape",
+          "x": 0.565,
+          "y": 0.4539473684210526,
+          "width": 0.004,
+          "height": 0.0819473684210526,
+          "color": "#FF4055",
+          "start": 5.5600000000000005
+        },
+        {
+          "type": "shape",
+          "x": 0.5489999999999999,
+          "y": 0.48126315789473684,
+          "width": 0.036,
+          "height": 0.03642105263157891,
+          "color": "#FF4055",
+          "start": 5.5600000000000005
+        },
+        {
+          "type": "shape",
+          "x": 0.64,
+          "y": 0.4266315789473684,
+          "width": 0.004,
+          "height": 0.10926315789473678,
+          "color": "#56EBB3",
+          "start": 6.42
+        },
+        {
+          "type": "shape",
+          "x": 0.624,
+          "y": 0.4539473684210526,
+          "width": 0.036,
+          "height": 0.06373684210526315,
+          "color": "#56EBB3",
+          "start": 6.42
+        },
+        {
+          "type": "image",
+          "src": "art/market-1.png",
+          "x": 0.777,
+          "y": 0.646,
+          "width": 0.15,
+          "height": 0.101,
+          "fit": "contain",
+          "animation": "fadeIn",
+          "start": 2
+        }
+      ]
+    },
+    {
+      "name": "Window 2",
+      "duration": 10,
+      "background": "#0A121A",
+      "transition": "cut",
+      "layers": [
+        {
+          "type": "audio",
+          "src": "audio/crypto.wav",
+          "offset": 10,
+          "volume": 0.68
+        },
+        {
+          "type": "shape",
+          "x": 0.048,
+          "y": 0.055,
+          "width": 0.906,
+          "height": 0.004,
+          "color": "#2C5251"
+        },
+        {
+          "type": "text",
+          "content": "ARKUS  /  MARKET LAB",
+          "x": 0.048,
+          "y": 0.087,
+          "size": 0.037,
+          "color": "#F7F3EB",
+          "font": "mono"
+        },
+        {
+          "type": "text",
+          "content": "DEMO  /  DATA SIMULASI",
+          "x": 0.945,
+          "y": 0.091,
+          "size": 0.028,
+          "color": "#56EBB3",
+          "font": "mono",
+          "align": "right"
+        },
+        {
+          "type": "shape",
+          "x": 0.045,
+          "y": 0.278,
+          "width": 0.683,
+          "height": 0.53,
+          "color": "#111F26"
+        },
+        {
+          "type": "shape",
+          "x": 0.751,
+          "y": 0.278,
+          "width": 0.203,
+          "height": 0.53,
+          "color": "#111F26"
+        },
+        {
+          "type": "text",
+          "content": "ARK / USD  •  OHLC",
+          "x": 0.069,
+          "y": 0.303,
+          "size": 0.03,
+          "color": "#78DEEF",
+          "font": "mono"
+        },
+        {
+          "type": "text",
+          "content": "LAST PRICE",
+          "x": 0.774,
+          "y": 0.342,
+          "size": 0.03,
+          "color": "#97ABA9",
+          "font": "mono"
+        },
+        {
+          "type": "counter",
+          "x": 0.773,
+          "y": 0.42,
+          "size": 0.103,
+          "color": "#56EBB3",
+          "font": "mono",
+          "from": 241,
+          "to": 221,
+          "start": 0.45,
+          "end": 9.97
+        },
+        {
+          "type": "text",
+          "content": "USD  ·  WINDOW 2/3",
+          "x": 0.774,
+          "y": 0.565,
+          "size": 0.025,
+          "color": "#F7F3EB",
+          "font": "mono"
+        },
+        {
+          "type": "text",
+          "content": "DATA FIKTIF / TIDAK UNTUK KEPUTUSAN TRADING",
+          "x": 0.05,
+          "y": 0.872,
+          "size": 0.026,
+          "color": "#8BA2AC",
+          "font": "mono"
+        },
+        {
+          "type": "shape",
+          "x": 0.068,
+          "y": 0.371,
+          "width": 0.633,
+          "height": 0.004,
+          "color": "#263741"
+        },
+        {
+          "type": "shape",
+          "x": 0.068,
+          "y": 0.483,
+          "width": 0.633,
+          "height": 0.004,
+          "color": "#263741"
+        },
+        {
+          "type": "shape",
+          "x": 0.068,
+          "y": 0.595,
+          "width": 0.633,
+          "height": 0.004,
+          "color": "#263741"
+        },
+        {
+          "type": "shape",
+          "x": 0.068,
+          "y": 0.7070000000000001,
+          "width": 0.633,
+          "height": 0.004,
+          "color": "#263741"
+        },
+        {
+          "type": "shape",
+          "x": 0.115,
+          "y": 0.44484210526315787,
+          "width": 0.004,
+          "height": 0.09105263157894733,
+          "color": "#FF4055",
+          "start": 0.4
+        },
+        {
+          "type": "shape",
+          "x": 0.099,
+          "y": 0.4539473684210526,
+          "width": 0.036,
+          "height": 0.07284210526315787,
+          "color": "#FF4055",
+          "start": 0.4
+        },
+        {
+          "type": "shape",
+          "x": 0.19,
+          "y": 0.4721578947368421,
+          "width": 0.004,
+          "height": 0.08194736842105266,
+          "color": "#56EBB3",
+          "start": 1.26
+        },
+        {
+          "type": "shape",
+          "x": 0.174,
+          "y": 0.4994736842105263,
+          "width": 0.036,
+          "height": 0.027315789473684182,
+          "color": "#56EBB3",
+          "start": 1.26
+        },
+        {
+          "type": "shape",
+          "x": 0.265,
+          "y": 0.4630526315789474,
+          "width": 0.004,
+          "height": 0.10926315789473684,
+          "color": "#FF4055",
+          "start": 2.12
+        },
+        {
+          "type": "shape",
+          "x": 0.249,
+          "y": 0.4994736842105263,
+          "width": 0.036,
+          "height": 0.03642105263157891,
+          "color": "#FF4055",
+          "start": 2.12
+        },
+        {
+          "type": "shape",
+          "x": 0.33999999999999997,
+          "y": 0.5176842105263157,
+          "width": 0.004,
+          "height": 0.0637368421052632,
+          "color": "#FF4055",
+          "start": 2.98
+        },
+        {
+          "type": "shape",
+          "x": 0.32399999999999995,
+          "y": 0.5358947368421052,
+          "width": 0.036,
+          "height": 0.03642105263157902,
+          "color": "#FF4055",
+          "start": 2.98
+        },
+        {
+          "type": "shape",
+          "x": 0.41500000000000004,
+          "y": 0.5632105263157895,
+          "width": 0.004,
+          "height": 0.054631578947368364,
+          "color": "#FF4055",
+          "start": 3.84
+        },
+        {
+          "type": "shape",
+          "x": 0.399,
+          "y": 0.5723157894736842,
+          "width": 0.036,
+          "height": 0.018210526315789455,
+          "color": "#FF4055",
+          "start": 3.84
+        },
+        {
+          "type": "shape",
+          "x": 0.49,
+          "y": 0.5723157894736842,
+          "width": 0.004,
+          "height": 0.06373684210526309,
+          "color": "#FF4055",
+          "start": 4.7
+        },
+        {
+          "type": "shape",
+          "x": 0.474,
+          "y": 0.5905263157894737,
+          "width": 0.036,
+          "height": 0.03642105263157891,
+          "color": "#FF4055",
+          "start": 4.7
+        },
+        {
+          "type": "shape",
+          "x": 0.565,
+          "y": 0.5723157894736842,
+          "width": 0.004,
+          "height": 0.08194736842105266,
+          "color": "#56EBB3",
+          "start": 5.5600000000000005
+        },
+        {
+          "type": "shape",
+          "x": 0.5489999999999999,
+          "y": 0.5996315789473684,
+          "width": 0.036,
+          "height": 0.027315789473684182,
+          "color": "#56EBB3",
+          "start": 5.5600000000000005
+        },
+        {
+          "type": "shape",
+          "x": 0.64,
+          "y": 0.5723157894736842,
+          "width": 0.004,
+          "height": 0.09105263157894739,
+          "color": "#FF4055",
+          "start": 6.42
+        },
+        {
+          "type": "shape",
+          "x": 0.624,
+          "y": 0.5996315789473684,
+          "width": 0.036,
+          "height": 0.03642105263157891,
+          "color": "#FF4055",
+          "start": 6.42
+        },
+        {
+          "type": "image",
+          "src": "art/market-2.png",
+          "x": 0.777,
+          "y": 0.646,
+          "width": 0.15,
+          "height": 0.101,
+          "fit": "contain",
+          "animation": "fadeIn",
+          "start": 2
+        }
+      ]
+    },
+    {
+      "name": "Window 3",
+      "duration": 10,
+      "background": "#0A121A",
+      "transition": "cut",
+      "layers": [
+        {
+          "type": "audio",
+          "src": "audio/crypto.wav",
+          "offset": 20,
+          "volume": 0.68
+        },
+        {
+          "type": "shape",
+          "x": 0.048,
+          "y": 0.055,
+          "width": 0.906,
+          "height": 0.004,
+          "color": "#2C5251"
+        },
+        {
+          "type": "text",
+          "content": "ARKUS  /  MARKET LAB",
+          "x": 0.048,
+          "y": 0.087,
+          "size": 0.037,
+          "color": "#F7F3EB",
+          "font": "mono"
+        },
+        {
+          "type": "text",
+          "content": "DEMO  /  DATA SIMULASI",
+          "x": 0.945,
+          "y": 0.091,
+          "size": 0.028,
+          "color": "#56EBB3",
+          "font": "mono",
+          "align": "right"
+        },
+        {
+          "type": "shape",
+          "x": 0.045,
+          "y": 0.278,
+          "width": 0.683,
+          "height": 0.53,
+          "color": "#111F26"
+        },
+        {
+          "type": "shape",
+          "x": 0.751,
+          "y": 0.278,
+          "width": 0.203,
+          "height": 0.53,
+          "color": "#111F26"
+        },
+        {
+          "type": "text",
+          "content": "ARK / USD  •  OHLC",
+          "x": 0.069,
+          "y": 0.303,
+          "size": 0.03,
+          "color": "#78DEEF",
+          "font": "mono"
+        },
+        {
+          "type": "text",
+          "content": "LAST PRICE",
+          "x": 0.774,
+          "y": 0.342,
+          "size": 0.03,
+          "color": "#97ABA9",
+          "font": "mono"
+        },
+        {
+          "type": "counter",
+          "x": 0.773,
+          "y": 0.42,
+          "size": 0.103,
+          "color": "#56EBB3",
+          "font": "mono",
+          "from": 221,
+          "to": 227,
+          "start": 0.45,
+          "end": 9.97
+        },
+        {
+          "type": "text",
+          "content": "USD  ·  WINDOW 3/3",
+          "x": 0.774,
+          "y": 0.565,
+          "size": 0.025,
+          "color": "#F7F3EB",
+          "font": "mono"
+        },
+        {
+          "type": "text",
+          "content": "DATA FIKTIF / TIDAK UNTUK KEPUTUSAN TRADING",
+          "x": 0.05,
+          "y": 0.872,
+          "size": 0.026,
+          "color": "#8BA2AC",
+          "font": "mono"
+        },
+        {
+          "type": "shape",
+          "x": 0.068,
+          "y": 0.371,
+          "width": 0.633,
+          "height": 0.004,
+          "color": "#263741"
+        },
+        {
+          "type": "shape",
+          "x": 0.068,
+          "y": 0.483,
+          "width": 0.633,
+          "height": 0.004,
+          "color": "#263741"
+        },
+        {
+          "type": "shape",
+          "x": 0.068,
+          "y": 0.595,
+          "width": 0.633,
+          "height": 0.004,
+          "color": "#263741"
+        },
+        {
+          "type": "shape",
+          "x": 0.068,
+          "y": 0.7070000000000001,
+          "width": 0.633,
+          "height": 0.004,
+          "color": "#263741"
+        },
+        {
+          "type": "shape",
+          "x": 0.115,
+          "y": 0.5285238095238095,
+          "width": 0.004,
+          "height": 0.10709523809523813,
+          "color": "#56EBB3",
+          "start": 0.4
+        },
+        {
+          "type": "shape",
+          "x": 0.099,
+          "y": 0.5614761904761905,
+          "width": 0.036,
+          "height": 0.06590476190476191,
+          "color": "#56EBB3",
+          "start": 0.4
+        },
+        {
+          "type": "shape",
+          "x": 0.19,
+          "y": 0.47085714285714286,
+          "width": 0.004,
+          "height": 0.11533333333333329,
+          "color": "#56EBB3",
+          "start": 1.26
+        },
+        {
+          "type": "shape",
+          "x": 0.174,
+          "y": 0.5038095238095238,
+          "width": 0.036,
+          "height": 0.057666666666666644,
+          "color": "#56EBB3",
+          "start": 1.26
+        },
+        {
+          "type": "shape",
+          "x": 0.265,
+          "y": 0.4131904761904762,
+          "width": 0.004,
+          "height": 0.11533333333333329,
+          "color": "#56EBB3",
+          "start": 2.12
+        },
+        {
+          "type": "shape",
+          "x": 0.249,
+          "y": 0.4461428571428571,
+          "width": 0.036,
+          "height": 0.0576666666666667,
+          "color": "#56EBB3",
+          "start": 2.12
+        },
+        {
+          "type": "shape",
+          "x": 0.33999999999999997,
+          "y": 0.42966666666666664,
+          "width": 0.004,
+          "height": 0.11533333333333329,
+          "color": "#FF4055",
+          "start": 2.98
+        },
+        {
+          "type": "shape",
+          "x": 0.32399999999999995,
+          "y": 0.4461428571428571,
+          "width": 0.036,
+          "height": 0.06590476190476197,
+          "color": "#FF4055",
+          "start": 2.98
+        },
+        {
+          "type": "shape",
+          "x": 0.41500000000000004,
+          "y": 0.47909523809523813,
+          "width": 0.004,
+          "height": 0.1318095238095237,
+          "color": "#FF4055",
+          "start": 3.84
+        },
+        {
+          "type": "shape",
+          "x": 0.399,
+          "y": 0.5120476190476191,
+          "width": 0.036,
+          "height": 0.06590476190476191,
+          "color": "#FF4055",
+          "start": 3.84
+        },
+        {
+          "type": "shape",
+          "x": 0.49,
+          "y": 0.5449999999999999,
+          "width": 0.004,
+          "height": 0.07414285714285718,
+          "color": "#FF4055",
+          "start": 4.7
+        },
+        {
+          "type": "shape",
+          "x": 0.474,
+          "y": 0.577952380952381,
+          "width": 0.036,
+          "height": 0.032952380952380844,
+          "color": "#FF4055",
+          "start": 4.7
+        },
+        {
+          "type": "shape",
+          "x": 0.565,
+          "y": 0.6026666666666667,
+          "width": 0.004,
+          "height": 0.04942857142857138,
+          "color": "#FF4055",
+          "start": 5.5600000000000005
+        },
+        {
+          "type": "shape",
+          "x": 0.5489999999999999,
+          "y": 0.6109047619047618,
+          "width": 0.036,
+          "height": 0.032952380952380955,
+          "color": "#FF4055",
+          "start": 5.5600000000000005
+        },
+        {
+          "type": "shape",
+          "x": 0.64,
+          "y": 0.5532380952380952,
+          "width": 0.004,
+          "height": 0.12357142857142855,
+          "color": "#56EBB3",
+          "start": 6.42
+        },
+        {
+          "type": "shape",
+          "x": 0.624,
+          "y": 0.577952380952381,
+          "width": 0.036,
+          "height": 0.0659047619047618,
+          "color": "#56EBB3",
+          "start": 6.42
+        },
+        {
+          "type": "image",
+          "src": "art/market-3.png",
+          "x": 0.777,
+          "y": 0.646,
+          "width": 0.15,
+          "height": 0.101,
+          "fit": "contain",
+          "animation": "fadeIn",
+          "start": 2
+        }
+      ]
+    }
+  ],
+  "export": {
+    "format": "mp4",
+    "codec": "h264",
+    "encoder": "software",
+    "quality": 20
+  }
+}

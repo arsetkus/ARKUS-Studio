@@ -1,0 +1,170 @@
+[
+  {
+    "open": 221,
+    "close": 229,
+    "low": 218,
+    "high": 232,
+    "window": 1
+  },
+  {
+    "open": 229,
+    "close": 227,
+    "low": 226,
+    "high": 232,
+    "window": 1
+  },
+  {
+    "open": 227,
+    "close": 225,
+    "low": 222,
+    "high": 230,
+    "window": 1
+  },
+  {
+    "open": 225,
+    "close": 223,
+    "low": 219,
+    "high": 226,
+    "window": 1
+  },
+  {
+    "open": 223,
+    "close": 230,
+    "low": 220,
+    "high": 231,
+    "window": 1
+  },
+  {
+    "open": 230,
+    "close": 238,
+    "low": 228,
+    "high": 239,
+    "window": 1
+  },
+  {
+    "open": 238,
+    "close": 234,
+    "low": 232,
+    "high": 241,
+    "window": 1
+  },
+  {
+    "open": 234,
+    "close": 241,
+    "low": 232,
+    "high": 244,
+    "window": 1
+  },
+  {
+    "open": 241,
+    "close": 233,
+    "low": 232,
+    "high": 242,
+    "window": 2
+  },
+  {
+    "open": 233,
+    "close": 236,
+    "low": 230,
+    "high": 239,
+    "window": 2
+  },
+  {
+    "open": 236,
+    "close": 232,
+    "low": 228,
+    "high": 240,
+    "window": 2
+  },
+  {
+    "open": 232,
+    "close": 228,
+    "low": 227,
+    "high": 234,
+    "window": 2
+  },
+  {
+    "open": 228,
+    "close": 226,
+    "low": 223,
+    "high": 229,
+    "window": 2
+  },
+  {
+    "open": 226,
+    "close": 222,
+    "low": 221,
+    "high": 228,
+    "window": 2
+  },
+  {
+    "open": 222,
+    "close": 225,
+    "low": 219,
+    "high": 228,
+    "window": 2
+  },
+  {
+    "open": 225,
+    "close": 221,
+    "low": 218,
+    "high": 228,
+    "window": 2
+  },
+  {
+    "open": 221,
+    "close": 229,
+    "low": 220,
+    "high": 233,
+    "window": 3
+  },
+  {
+    "open": 229,
+    "close": 236,
+    "low": 226,
+    "high": 240,
+    "window": 3
+  },
+  {
+    "open": 236,
+    "close": 243,
+    "low": 233,
+    "high": 247,
+    "window": 3
+  },
+  {
+    "open": 243,
+    "close": 235,
+    "low": 231,
+    "high": 245,
+    "window": 3
+  },
+  {
+    "open": 235,
+    "close": 227,
+    "low": 223,
+    "high": 239,
+    "window": 3
+  },
+  {
+    "open": 227,
+    "close": 223,
+    "low": 222,
+    "high": 231,
+    "window": 3
+  },
+  {
+    "open": 223,
+    "close": 219,
+    "low": 218,
+    "high": 224,
+    "window": 3
+  },
+  {
+    "open": 219,
+    "close": 227,
+    "low": 215,
+    "high": 230,
+    "window": 3
+  }
+]

@@ -1,0 +1,465 @@
+{
+  "schemaVersion": 1,
+  "project": "Open World Secrets Cinematic Package",
+  "description": "ARKUS Open World gameplay capture in a three-part Ocean Drive field record.",
+  "language": "en",
+  "branding": {
+    "name": "Open",
+    "accent": "#F5C86A"
+  },
+  "resolution": {
+    "width": 1920,
+    "height": 1080
+  },
+  "fps": 60,
+  "duration": 30,
+  "scenes": [
+    {
+      "name": "01  /  THE APPROACH",
+      "duration": 10,
+      "background": "#111014",
+      "transition": "fade",
+      "layers": [
+        {
+          "type": "audio",
+          "src": "audio/world.wav",
+          "offset": 0,
+          "volume": 1
+        },
+        {
+          "type": "video",
+          "src": "open-world/empty.mp4",
+          "x": 0.365,
+          "y": 0.178,
+          "width": 0.585,
+          "height": 0.585,
+          "fit": "contain",
+          "offset": 0.8,
+          "animation": "fadeIn"
+        },
+        {
+          "type": "shape",
+          "x": 0.05,
+          "y": 0.059,
+          "width": 0.9,
+          "height": 0.004,
+          "color": "#78634B"
+        },
+        {
+          "type": "text",
+          "content": "ARKUS  /  FIELD RECORD",
+          "x": 0.05,
+          "y": 0.088,
+          "size": 0.025,
+          "color": "#F7F3EB",
+          "font": "mono"
+        },
+        {
+          "type": "text",
+          "content": "ARKUS OPEN WORLD  /  GODOT CAPTURE",
+          "x": 0.95,
+          "y": 0.089,
+          "size": 0.022,
+          "color": "#F7F3EB",
+          "font": "mono",
+          "align": "right"
+        },
+        {
+          "type": "text",
+          "content": "01  /  THE APPROACH",
+          "x": 0.051,
+          "y": 0.295,
+          "size": 0.029,
+          "color": "#F5C86A",
+          "font": "mono",
+          "animation": "slideLeft"
+        },
+        {
+          "type": "text",
+          "content": "OPEN WORLD\nSECRETS",
+          "x": 0.047,
+          "y": 0.371,
+          "size": 0.085,
+          "color": "#F7F3EB",
+          "font": "light",
+          "animation": "rise"
+        },
+        {
+          "type": "text",
+          "content": "Before the rush",
+          "x": 0.05,
+          "y": 0.605,
+          "size": 0.045,
+          "color": "#F7F3EB",
+          "font": "light",
+          "animation": "fadeIn",
+          "start": 0.35
+        },
+        {
+          "type": "shape",
+          "x": 0.052,
+          "y": 0.706,
+          "width": 0.1,
+          "height": 0.004,
+          "color": "#F5C86A"
+        },
+        {
+          "type": "text",
+          "content": "OCEAN DRIVE",
+          "x": 0.051,
+          "y": 0.745,
+          "size": 0.029,
+          "color": "#F5C86A",
+          "font": "mono"
+        },
+        {
+          "type": "text",
+          "content": "© OpenStreetMap contributors",
+          "x": 0.948,
+          "y": 0.788,
+          "size": 0.02,
+          "color": "#F7F3EB",
+          "font": "mono",
+          "align": "right"
+        },
+        {
+          "type": "shape",
+          "x": 0.87,
+          "y": 0.135,
+          "width": 0.017,
+          "height": 0.004,
+          "color": "#F5C86A"
+        },
+        {
+          "type": "shape",
+          "x": 0.897,
+          "y": 0.135,
+          "width": 0.017,
+          "height": 0.004,
+          "color": "#695B50"
+        },
+        {
+          "type": "shape",
+          "x": 0.924,
+          "y": 0.135,
+          "width": 0.017,
+          "height": 0.004,
+          "color": "#695B50"
+        },
+        {
+          "type": "subtitle",
+          "content": "Start with a quiet street. Keep your eyes on the route.",
+          "x": 0.5,
+          "y": 0.885,
+          "size": 0.037,
+          "start": 1.65,
+          "end": 7.7
+        }
+      ]
+    },
+    {
+      "name": "02  /  STREET LIFE",
+      "duration": 10,
+      "background": "#111014",
+      "transition": "fade",
+      "layers": [
+        {
+          "type": "audio",
+          "src": "audio/world.wav",
+          "offset": 10,
+          "volume": 1
+        },
+        {
+          "type": "video",
+          "src": "open-world/daylight.mp4",
+          "x": 0.365,
+          "y": 0.178,
+          "width": 0.585,
+          "height": 0.585,
+          "fit": "contain",
+          "offset": 0.8,
+          "animation": "fadeIn"
+        },
+        {
+          "type": "shape",
+          "x": 0.05,
+          "y": 0.059,
+          "width": 0.9,
+          "height": 0.004,
+          "color": "#78634B"
+        },
+        {
+          "type": "text",
+          "content": "ARKUS  /  FIELD RECORD",
+          "x": 0.05,
+          "y": 0.088,
+          "size": 0.025,
+          "color": "#F7F3EB",
+          "font": "mono"
+        },
+        {
+          "type": "text",
+          "content": "ARKUS OPEN WORLD  /  GODOT CAPTURE",
+          "x": 0.95,
+          "y": 0.089,
+          "size": 0.022,
+          "color": "#F7F3EB",
+          "font": "mono",
+          "align": "right"
+        },
+        {
+          "type": "text",
+          "content": "02  /  STREET LIFE",
+          "x": 0.051,
+          "y": 0.295,
+          "size": 0.029,
+          "color": "#F5C86A",
+          "font": "mono",
+          "animation": "slideLeft"
+        },
+        {
+          "type": "text",
+          "content": "OPEN WORLD\nSECRETS",
+          "x": 0.047,
+          "y": 0.371,
+          "size": 0.085,
+          "color": "#F7F3EB",
+          "font": "light",
+          "animation": "rise"
+        },
+        {
+          "type": "text",
+          "content": "Day shift",
+          "x": 0.05,
+          "y": 0.605,
+          "size": 0.045,
+          "color": "#F7F3EB",
+          "font": "light",
+          "animation": "fadeIn",
+          "start": 0.35
+        },
+        {
+          "type": "shape",
+          "x": 0.052,
+          "y": 0.706,
+          "width": 0.1,
+          "height": 0.004,
+          "color": "#F5C86A"
+        },
+        {
+          "type": "text",
+          "content": "OCEAN DRIVE",
+          "x": 0.051,
+          "y": 0.745,
+          "size": 0.029,
+          "color": "#F5C86A",
+          "font": "mono"
+        },
+        {
+          "type": "text",
+          "content": "© OpenStreetMap contributors",
+          "x": 0.948,
+          "y": 0.788,
+          "size": 0.02,
+          "color": "#F7F3EB",
+          "font": "mono",
+          "align": "right"
+        },
+        {
+          "type": "shape",
+          "x": 0.87,
+          "y": 0.135,
+          "width": 0.017,
+          "height": 0.004,
+          "color": "#695B50"
+        },
+        {
+          "type": "shape",
+          "x": 0.897,
+          "y": 0.135,
+          "width": 0.017,
+          "height": 0.004,
+          "color": "#F5C86A"
+        },
+        {
+          "type": "shape",
+          "x": 0.924,
+          "y": 0.135,
+          "width": 0.017,
+          "height": 0.004,
+          "color": "#695B50"
+        },
+        {
+          "type": "subtitle",
+          "content": "Traffic and pedestrians fill the same stretch of Ocean Drive.",
+          "x": 0.5,
+          "y": 0.885,
+          "size": 0.037,
+          "start": 1.65,
+          "end": 7.7
+        }
+      ]
+    },
+    {
+      "name": "03  /  AFTER DARK",
+      "duration": 10,
+      "background": "#111014",
+      "transition": "fade",
+      "layers": [
+        {
+          "type": "audio",
+          "src": "audio/world.wav",
+          "offset": 20,
+          "volume": 1
+        },
+        {
+          "type": "video",
+          "src": "open-world/nighttime.mp4",
+          "x": 0.365,
+          "y": 0.178,
+          "width": 0.585,
+          "height": 0.585,
+          "fit": "contain",
+          "offset": 0.8,
+          "animation": "fadeIn"
+        },
+        {
+          "type": "shape",
+          "x": 0.05,
+          "y": 0.059,
+          "width": 0.9,
+          "height": 0.004,
+          "color": "#78634B"
+        },
+        {
+          "type": "text",
+          "content": "ARKUS  /  FIELD RECORD",
+          "x": 0.05,
+          "y": 0.088,
+          "size": 0.025,
+          "color": "#F7F3EB",
+          "font": "mono"
+        },
+        {
+          "type": "text",
+          "content": "ARKUS OPEN WORLD  /  GODOT CAPTURE",
+          "x": 0.95,
+          "y": 0.089,
+          "size": 0.022,
+          "color": "#F7F3EB",
+          "font": "mono",
+          "align": "right"
+        },
+        {
+          "type": "text",
+          "content": "03  /  AFTER DARK",
+          "x": 0.051,
+          "y": 0.295,
+          "size": 0.029,
+          "color": "#F5C86A",
+          "font": "mono",
+          "animation": "slideLeft"
+        },
+        {
+          "type": "text",
+          "content": "OPEN WORLD\nSECRETS",
+          "x": 0.047,
+          "y": 0.371,
+          "size": 0.085,
+          "color": "#F7F3EB",
+          "font": "light",
+          "animation": "rise"
+        },
+        {
+          "type": "text",
+          "content": "Night edition",
+          "x": 0.05,
+          "y": 0.605,
+          "size": 0.045,
+          "color": "#F7F3EB",
+          "font": "light",
+          "animation": "fadeIn",
+          "start": 0.35
+        },
+        {
+          "type": "shape",
+          "x": 0.052,
+          "y": 0.706,
+          "width": 0.1,
+          "height": 0.004,
+          "color": "#F5C86A"
+        },
+        {
+          "type": "text",
+          "content": "OCEAN DRIVE",
+          "x": 0.051,
+          "y": 0.745,
+          "size": 0.029,
+          "color": "#F5C86A",
+          "font": "mono"
+        },
+        {
+          "type": "text",
+          "content": "© OpenStreetMap contributors",
+          "x": 0.948,
+          "y": 0.788,
+          "size": 0.02,
+          "color": "#F7F3EB",
+          "font": "mono",
+          "align": "right"
+        },
+        {
+          "type": "shape",
+          "x": 0.87,
+          "y": 0.135,
+          "width": 0.017,
+          "height": 0.004,
+          "color": "#695B50"
+        },
+        {
+          "type": "shape",
+          "x": 0.897,
+          "y": 0.135,
+          "width": 0.017,
+          "height": 0.004,
+          "color": "#695B50"
+        },
+        {
+          "type": "shape",
+          "x": 0.924,
+          "y": 0.135,
+          "width": 0.017,
+          "height": 0.004,
+          "color": "#F5C86A"
+        },
+        {
+          "type": "subtitle",
+          "content": "The route stays the same. The atmosphere does not.",
+          "x": 0.5,
+          "y": 0.885,
+          "size": 0.037,
+          "start": 1.65,
+          "end": 7.7
+        },
+        {
+          "type": "text",
+          "content": "END OF FIELD RECORD",
+          "x": 0.948,
+          "y": 0.91,
+          "size": 0.021,
+          "color": "#F5C86A",
+          "font": "mono",
+          "align": "right",
+          "animation": "fadeIn",
+          "start": 8
+        }
+      ]
+    }
+  ],
+  "export": {
+    "format": "mp4",
+    "codec": "h264",
+    "encoder": "software",
+    "quality": 20
+  }
+}

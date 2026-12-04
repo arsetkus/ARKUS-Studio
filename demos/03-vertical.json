@@ -1,0 +1,434 @@
+{
+  "schemaVersion": 1,
+  "project": "Vertical Viral Short",
+  "description": "Short 9:16 dengan waveform dan ruang untuk UI platform.",
+  "language": "id",
+  "branding": {
+    "name": "Vertical",
+    "accent": "#56EBB3"
+  },
+  "resolution": {
+    "width": 1080,
+    "height": 1920
+  },
+  "fps": 30,
+  "duration": 30,
+  "scenes": [
+    {
+      "name": "MOTION NOTEBOOK",
+      "duration": 6,
+      "background": "#101829",
+      "transition": "cut",
+      "layers": [
+        {
+          "type": "image",
+          "src": "art/velocity.jpg",
+          "x": 0,
+          "y": 0,
+          "width": 1,
+          "height": 1,
+          "zoom": 1.1
+        },
+        {
+          "type": "audio",
+          "src": "audio/short.wav",
+          "offset": 0,
+          "volume": 1
+        },
+        {
+          "type": "shape",
+          "x": 0.093,
+          "y": 0.161,
+          "width": 0.135,
+          "height": 0.004,
+          "color": "#56EBB3"
+        },
+        {
+          "type": "text",
+          "content": "MOTION NOTEBOOK",
+          "x": 0.092,
+          "y": 0.19,
+          "size": 0.035,
+          "color": "#56EBB3",
+          "font": "mono",
+          "animation": "fadeIn"
+        },
+        {
+          "type": "text",
+          "content": "Video kaku?\nCoba ini.",
+          "x": 0.085,
+          "y": 0.293,
+          "size": 0.119,
+          "color": "#F7F3EB",
+          "font": "bold",
+          "animation": "rise",
+          "start": 0.06
+        },
+        {
+          "type": "waveform",
+          "src": "audio/short.wav",
+          "x": 0.088,
+          "y": 0.6,
+          "width": 0.68,
+          "height": 0.1,
+          "color": "#55E5C7",
+          "offset": 0
+        },
+        {
+          "type": "text",
+          "content": "Mulai dengan satu gerakan.",
+          "x": 0.091,
+          "y": 0.734,
+          "size": 0.034,
+          "color": "#F7F3EB",
+          "font": "bold",
+          "animation": "rise",
+          "start": 0.35
+        },
+        {
+          "type": "text",
+          "content": "ARKUS VIDEO ENGINE",
+          "x": 0.091,
+          "y": 0.795,
+          "size": 0.025,
+          "color": "#9CB3BE",
+          "font": "mono"
+        }
+      ]
+    },
+    {
+      "name": "01 / EASING",
+      "duration": 6,
+      "background": "#101829",
+      "transition": "cut",
+      "layers": [
+        {
+          "type": "image",
+          "src": "art/velocity.jpg",
+          "x": 0,
+          "y": 0,
+          "width": 1,
+          "height": 1,
+          "zoom": 1.1
+        },
+        {
+          "type": "audio",
+          "src": "audio/short.wav",
+          "offset": 6,
+          "volume": 1
+        },
+        {
+          "type": "shape",
+          "x": 0.093,
+          "y": 0.161,
+          "width": 0.135,
+          "height": 0.004,
+          "color": "#56EBB3"
+        },
+        {
+          "type": "text",
+          "content": "01 / EASING",
+          "x": 0.092,
+          "y": 0.19,
+          "size": 0.035,
+          "color": "#56EBB3",
+          "font": "mono",
+          "animation": "fadeIn"
+        },
+        {
+          "type": "text",
+          "content": "Masuk cepat.\nMendarat\npelan.",
+          "x": 0.085,
+          "y": 0.293,
+          "size": 0.119,
+          "color": "#F7F3EB",
+          "font": "bold",
+          "animation": "rise",
+          "start": 0.06
+        },
+        {
+          "type": "waveform",
+          "src": "audio/short.wav",
+          "x": 0.088,
+          "y": 0.6,
+          "width": 0.68,
+          "height": 0.1,
+          "color": "#55E5C7",
+          "offset": 6
+        },
+        {
+          "type": "text",
+          "content": "Beri jeda saat gerakan selesai.",
+          "x": 0.091,
+          "y": 0.734,
+          "size": 0.034,
+          "color": "#F7F3EB",
+          "font": "bold",
+          "animation": "rise",
+          "start": 0.35
+        },
+        {
+          "type": "text",
+          "content": "ARKUS VIDEO ENGINE",
+          "x": 0.091,
+          "y": 0.795,
+          "size": 0.025,
+          "color": "#9CB3BE",
+          "font": "mono"
+        }
+      ]
+    },
+    {
+      "name": "02 / HIERARKI",
+      "duration": 6,
+      "background": "#101829",
+      "transition": "cut",
+      "layers": [
+        {
+          "type": "image",
+          "src": "art/velocity.jpg",
+          "x": 0,
+          "y": 0,
+          "width": 1,
+          "height": 1,
+          "zoom": 1.1
+        },
+        {
+          "type": "audio",
+          "src": "audio/short.wav",
+          "offset": 12,
+          "volume": 1
+        },
+        {
+          "type": "shape",
+          "x": 0.093,
+          "y": 0.161,
+          "width": 0.135,
+          "height": 0.004,
+          "color": "#56EBB3"
+        },
+        {
+          "type": "text",
+          "content": "02 / HIERARKI",
+          "x": 0.092,
+          "y": 0.19,
+          "size": 0.035,
+          "color": "#56EBB3",
+          "font": "mono",
+          "animation": "fadeIn"
+        },
+        {
+          "type": "text",
+          "content": "Satu pesan.\nSatu fokus.",
+          "x": 0.085,
+          "y": 0.293,
+          "size": 0.119,
+          "color": "#F7F3EB",
+          "font": "bold",
+          "animation": "rise",
+          "start": 0.06
+        },
+        {
+          "type": "waveform",
+          "src": "audio/short.wav",
+          "x": 0.088,
+          "y": 0.6,
+          "width": 0.68,
+          "height": 0.1,
+          "color": "#55E5C7",
+          "offset": 12
+        },
+        {
+          "type": "text",
+          "content": "Biarkan mata memilih dengan mudah.",
+          "x": 0.091,
+          "y": 0.734,
+          "size": 0.034,
+          "color": "#F7F3EB",
+          "font": "bold",
+          "animation": "rise",
+          "start": 0.35
+        },
+        {
+          "type": "text",
+          "content": "ARKUS VIDEO ENGINE",
+          "x": 0.091,
+          "y": 0.795,
+          "size": 0.025,
+          "color": "#9CB3BE",
+          "font": "mono"
+        }
+      ]
+    },
+    {
+      "name": "03 / RITME",
+      "duration": 6,
+      "background": "#101829",
+      "transition": "cut",
+      "layers": [
+        {
+          "type": "image",
+          "src": "art/velocity.jpg",
+          "x": 0,
+          "y": 0,
+          "width": 1,
+          "height": 1,
+          "zoom": 1.1
+        },
+        {
+          "type": "audio",
+          "src": "audio/short.wav",
+          "offset": 18,
+          "volume": 1
+        },
+        {
+          "type": "shape",
+          "x": 0.093,
+          "y": 0.161,
+          "width": 0.135,
+          "height": 0.004,
+          "color": "#56EBB3"
+        },
+        {
+          "type": "text",
+          "content": "03 / RITME",
+          "x": 0.092,
+          "y": 0.19,
+          "size": 0.035,
+          "color": "#56EBB3",
+          "font": "mono",
+          "animation": "fadeIn"
+        },
+        {
+          "type": "text",
+          "content": "Potong\nsaat beat.",
+          "x": 0.085,
+          "y": 0.293,
+          "size": 0.119,
+          "color": "#F7F3EB",
+          "font": "bold",
+          "animation": "rise",
+          "start": 0.06
+        },
+        {
+          "type": "waveform",
+          "src": "audio/short.wav",
+          "x": 0.088,
+          "y": 0.6,
+          "width": 0.68,
+          "height": 0.1,
+          "color": "#55E5C7",
+          "offset": 18
+        },
+        {
+          "type": "text",
+          "content": "Uji hasil dengan suara dan tanpa suara.",
+          "x": 0.091,
+          "y": 0.734,
+          "size": 0.034,
+          "color": "#F7F3EB",
+          "font": "bold",
+          "animation": "rise",
+          "start": 0.35
+        },
+        {
+          "type": "text",
+          "content": "ARKUS VIDEO ENGINE",
+          "x": 0.091,
+          "y": 0.795,
+          "size": 0.025,
+          "color": "#9CB3BE",
+          "font": "mono"
+        }
+      ]
+    },
+    {
+      "name": "COBA SEKARANG",
+      "duration": 6,
+      "background": "#101829",
+      "transition": "cut",
+      "layers": [
+        {
+          "type": "image",
+          "src": "art/velocity.jpg",
+          "x": 0,
+          "y": 0,
+          "width": 1,
+          "height": 1,
+          "zoom": 1.1
+        },
+        {
+          "type": "audio",
+          "src": "audio/short.wav",
+          "offset": 24,
+          "volume": 1
+        },
+        {
+          "type": "shape",
+          "x": 0.093,
+          "y": 0.161,
+          "width": 0.135,
+          "height": 0.004,
+          "color": "#56EBB3"
+        },
+        {
+          "type": "text",
+          "content": "COBA SEKARANG",
+          "x": 0.092,
+          "y": 0.19,
+          "size": 0.035,
+          "color": "#56EBB3",
+          "font": "mono",
+          "animation": "fadeIn"
+        },
+        {
+          "type": "text",
+          "content": "Gerak yang\npunya tujuan.",
+          "x": 0.085,
+          "y": 0.293,
+          "size": 0.102,
+          "color": "#F7F3EB",
+          "font": "bold",
+          "animation": "rise",
+          "start": 0.06
+        },
+        {
+          "type": "waveform",
+          "src": "audio/short.wav",
+          "x": 0.088,
+          "y": 0.6,
+          "width": 0.68,
+          "height": 0.1,
+          "color": "#55E5C7",
+          "offset": 24
+        },
+        {
+          "type": "text",
+          "content": "Ambil satu klip dan coba tiga langkah ini.",
+          "x": 0.091,
+          "y": 0.734,
+          "size": 0.034,
+          "color": "#F7F3EB",
+          "font": "bold",
+          "animation": "rise",
+          "start": 0.35
+        },
+        {
+          "type": "text",
+          "content": "ARKUS VIDEO ENGINE",
+          "x": 0.091,
+          "y": 0.795,
+          "size": 0.025,
+          "color": "#9CB3BE",
+          "font": "mono"
+        }
+      ]
+    }
+  ],
+  "export": {
+    "format": "mp4",
+    "codec": "h264",
+    "encoder": "software",
+    "quality": 20
+  }
+}

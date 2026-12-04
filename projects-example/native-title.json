@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "project": "ARKUS Native Title",
+  "resolution": {"width": 1920, "height": 1080},
+  "fps": 30,
+  "duration": 6,
+  "scenes": [
+    {
+      "name": "Native title",
+      "duration": 6,
+      "background": "#10141F",
+      "transition": "fade",
+      "layers": [
+        {"type": "shape", "x": 0.085, "y": 0.16, "width": 0.83, "height": 0.65, "color": "#564A33", "style": "stroke"},
+        {"type": "shape", "x": 0.12, "y": 0.26, "width": 0.075, "height": 0.009, "color": "#EAC778"},
+        {"type": "text", "content": "ARKUS", "x": 0.12, "y": 0.34, "size": 0.19, "color": "#F7F3E8", "font": "bold",
+         "animation": "rise", "keyframes": [{"time": 0, "x": 0.12}, {"time": 5.9, "x": 0.20}]},
+        {"type": "text", "content": "NATIVE FFRAMES / RUST AND SVG", "x": 0.12, "y": 0.64, "size": 0.040, "font": "mono",
+         "color": "#EAC778", "animation": "fadeIn", "start": 0.3}
+      ]
+    }
+  ],
+  "export": {"format": "mp4", "codec": "h264", "backend": "fframes-gpu", "encoder": "software", "quality": 20}
+}

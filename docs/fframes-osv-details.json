@@ -1,0 +1,481 @@
+[
+  {
+    "id": "GHSA-cq8v-f236-94qc",
+    "summary": "Rand is unsound with a custom logger using rand::rng()",
+    "severity": null,
+    "affected": [
+      {
+        "package": {
+          "name": "rand",
+          "ecosystem": "crates.io",
+          "purl": "pkg:cargo/rand"
+        },
+        "ranges": [
+          {
+            "type": "SEMVER",
+            "events": [
+              {
+                "introduced": "0.9.0"
+              },
+              {
+                "fixed": "0.9.3"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "package": {
+          "name": "rand",
+          "ecosystem": "crates.io",
+          "purl": "pkg:cargo/rand"
+        },
+        "ranges": [
+          {
+            "type": "SEMVER",
+            "events": [
+              {
+                "introduced": "0.10.0"
+              },
+              {
+                "fixed": "0.10.1"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "package": {
+          "name": "rand",
+          "ecosystem": "crates.io",
+          "purl": "pkg:cargo/rand"
+        },
+        "ranges": [
+          {
+            "type": "SEMVER",
+            "events": [
+              {
+                "introduced": "0.7.0"
+              },
+              {
+                "fixed": "0.8.6"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "references": [
+      {
+        "url": "https://github.com/rust-random/rand/pull/1763",
+        "type": "WEB"
+      },
+      {
+        "url": "https://github.com/rust-random/rand",
+        "type": "PACKAGE"
+      },
+      {
+        "url": "https://rustsec.org/advisories/RUSTSEC-2026-0097.html",
+        "type": "WEB"
+      }
+    ]
+  },
+  {
+    "id": "RUSTSEC-2020-0077",
+    "summary": "memmap is unmaintained",
+    "severity": null,
+    "affected": {
+      "package": {
+        "name": "memmap",
+        "ecosystem": "crates.io",
+        "purl": "pkg:cargo/memmap"
+      },
+      "ranges": [
+        {
+          "type": "SEMVER",
+          "events": [
+            {
+              "introduced": "0.0.0-0"
+            },
+            {
+              "fixed": "0.7.1-0"
+            }
+          ]
+        }
+      ]
+    },
+    "references": [
+      {
+        "url": "https://crates.io/crates/memmap",
+        "type": "PACKAGE"
+      },
+      {
+        "url": "https://rustsec.org/advisories/RUSTSEC-2020-0077.html",
+        "type": "ADVISORY"
+      },
+      {
+        "url": "https://github.com/danburkert/memmap-rs/issues/90",
+        "type": "REPORT"
+      }
+    ]
+  },
+  {
+    "id": "RUSTSEC-2024-0436",
+    "summary": "paste - no longer maintained",
+    "severity": null,
+    "affected": {
+      "package": {
+        "name": "paste",
+        "ecosystem": "crates.io",
+        "purl": "pkg:cargo/paste"
+      },
+      "ranges": [
+        {
+          "type": "SEMVER",
+          "events": [
+            {
+              "introduced": "0.0.0-0"
+            }
+          ]
+        }
+      ]
+    },
+    "references": [
+      {
+        "url": "https://crates.io/crates/paste",
+        "type": "PACKAGE"
+      },
+      {
+        "url": "https://rustsec.org/advisories/RUSTSEC-2024-0436.html",
+        "type": "ADVISORY"
+      },
+      {
+        "url": "https://github.com/dtolnay/paste",
+        "type": "WEB"
+      }
+    ]
+  },
+  {
+    "id": "RUSTSEC-2026-0097",
+    "summary": "Rand is unsound with a custom logger using `rand::rng()`",
+    "severity": null,
+    "affected": {
+      "package": {
+        "name": "rand",
+        "ecosystem": "crates.io",
+        "purl": "pkg:cargo/rand"
+      },
+      "ranges": [
+        {
+          "type": "SEMVER",
+          "events": [
+            {
+              "introduced": "0.7.0"
+            },
+            {
+              "fixed": "0.8.6"
+            },
+            {
+              "introduced": "0.9.0"
+            },
+            {
+              "fixed": "0.9.3"
+            },
+            {
+              "introduced": "0.10.0"
+            },
+            {
+              "fixed": "0.10.1"
+            }
+          ]
+        }
+      ]
+    },
+    "references": [
+      {
+        "url": "https://crates.io/crates/rand",
+        "type": "PACKAGE"
+      },
+      {
+        "url": "https://rustsec.org/advisories/RUSTSEC-2026-0097.html",
+        "type": "ADVISORY"
+      },
+      {
+        "url": "https://github.com/rust-random/rand/pull/1763",
+        "type": "WEB"
+      }
+    ]
+  },
+  {
+    "id": "RUSTSEC-2026-0186",
+    "summary": "Unchecked pointer offset in crate `memmap2`",
+    "severity": null,
+    "affected": {
+      "package": {
+        "name": "memmap2",
+        "ecosystem": "crates.io",
+        "purl": "pkg:cargo/memmap2"
+      },
+      "ranges": [
+        {
+          "type": "SEMVER",
+          "events": [
+            {
+              "introduced": "0.0.0-0"
+            },
+            {
+              "fixed": "0.9.11"
+            }
+          ]
+        }
+      ]
+    },
+    "references": [
+      {
+        "url": "https://crates.io/crates/memmap2",
+        "type": "PACKAGE"
+      },
+      {
+        "url": "https://rustsec.org/advisories/RUSTSEC-2026-0186.html",
+        "type": "ADVISORY"
+      },
+      {
+        "url": "https://github.com/RazrFalcon/memmap2-rs/issues/169",
+        "type": "REPORT"
+      },
+      {
+        "url": "https://github.com/RazrFalcon/memmap2-rs/pull/170",
+        "type": "WEB"
+      }
+    ]
+  },
+  {
+    "id": "RUSTSEC-2026-0190",
+    "summary": "Unsoundness in `Error::downcast_mut()`",
+    "severity": null,
+    "affected": {
+      "package": {
+        "name": "anyhow",
+        "ecosystem": "crates.io",
+        "purl": "pkg:cargo/anyhow"
+      },
+      "ranges": [
+        {
+          "type": "SEMVER",
+          "events": [
+            {
+              "introduced": "0.0.0-0"
+            },
+            {
+              "fixed": "1.0.103"
+            }
+          ]
+        }
+      ]
+    },
+    "references": [
+      {
+        "url": "https://crates.io/crates/anyhow",
+        "type": "PACKAGE"
+      },
+      {
+        "url": "https://rustsec.org/advisories/RUSTSEC-2026-0190.html",
+        "type": "ADVISORY"
+      },
+      {
+        "url": "https://github.com/dtolnay/anyhow/issues/451",
+        "type": "REPORT"
+      }
+    ]
+  },
+  {
+    "id": "RUSTSEC-2026-0192",
+    "summary": "`ttf-parser` is unmaintained",
+    "severity": null,
+    "affected": {
+      "package": {
+        "name": "ttf-parser",
+        "ecosystem": "crates.io",
+        "purl": "pkg:cargo/ttf-parser"
+      },
+      "ranges": [
+        {
+          "type": "SEMVER",
+          "events": [
+            {
+              "introduced": "0.0.0-0"
+            }
+          ]
+        }
+      ]
+    },
+    "references": [
+      {
+        "url": "https://crates.io/crates/ttf-parser",
+        "type": "PACKAGE"
+      },
+      {
+        "url": "https://rustsec.org/advisories/RUSTSEC-2026-0192.html",
+        "type": "ADVISORY"
+      },
+      {
+        "url": "https://github.com/harfbuzz/ttf-parser/issues/217",
+        "type": "REPORT"
+      }
+    ]
+  },
+  {
+    "id": "RUSTSEC-2026-0204",
+    "summary": "Invalid pointer dereference in `fmt::Pointer` impl for `Atomic` and `Shared` when the underlying pointer is invalid",
+    "severity": null,
+    "affected": {
+      "package": {
+        "name": "crossbeam-epoch",
+        "ecosystem": "crates.io",
+        "purl": "pkg:cargo/crossbeam-epoch"
+      },
+      "ranges": [
+        {
+          "type": "SEMVER",
+          "events": [
+            {
+              "introduced": "0.9.0"
+            },
+            {
+              "fixed": "0.9.20"
+            }
+          ]
+        }
+      ]
+    },
+    "references": [
+      {
+        "url": "https://crates.io/crates/crossbeam-epoch",
+        "type": "PACKAGE"
+      },
+      {
+        "url": "https://rustsec.org/advisories/RUSTSEC-2026-0204.html",
+        "type": "ADVISORY"
+      },
+      {
+        "url": "https://github.com/crossbeam-rs/crossbeam/pull/1276",
+        "type": "WEB"
+      }
+    ]
+  },
+  {
+    "id": "RUSTSEC-2026-0206",
+    "summary": "`rustybuzz` is unmaintained",
+    "severity": null,
+    "affected": {
+      "package": {
+        "name": "rustybuzz",
+        "ecosystem": "crates.io",
+        "purl": "pkg:cargo/rustybuzz"
+      },
+      "ranges": [
+        {
+          "type": "SEMVER",
+          "events": [
+            {
+              "introduced": "0.0.0-0"
+            }
+          ]
+        }
+      ]
+    },
+    "references": [
+      {
+        "url": "https://crates.io/crates/rustybuzz",
+        "type": "PACKAGE"
+      },
+      {
+        "url": "https://rustsec.org/advisories/RUSTSEC-2026-0206.html",
+        "type": "ADVISORY"
+      },
+      {
+        "url": "https://github.com/harfbuzz/rustybuzz/issues/166",
+        "type": "REPORT"
+      }
+    ]
+  },
+  {
+    "id": "RUSTSEC-2026-0441",
+    "summary": "`pin-utils` is unmaintained",
+    "severity": null,
+    "affected": {
+      "package": {
+        "name": "pin-utils",
+        "ecosystem": "crates.io",
+        "purl": "pkg:cargo/pin-utils"
+      },
+      "ranges": [
+        {
+          "type": "SEMVER",
+          "events": [
+            {
+              "introduced": "0.0.0-0"
+            }
+          ]
+        }
+      ]
+    },
+    "references": [
+      {
+        "url": "https://crates.io/crates/pin-utils",
+        "type": "PACKAGE"
+      },
+      {
+        "url": "https://rustsec.org/advisories/RUSTSEC-2026-0441.html",
+        "type": "ADVISORY"
+      },
+      {
+        "url": "https://github.com/rust-lang/team/pull/2787",
+        "type": "WEB"
+      },
+      {
+        "url": "https://github.com/rustsec/advisory-db/issues/3314",
+        "type": "REPORT"
+      }
+    ]
+  },
+  {
+    "id": "RUSTSEC-2026-0486",
+    "summary": "xattr functions mark unwritten bytes as initialized when given a zero-length buffer",
+    "severity": null,
+    "affected": {
+      "package": {
+        "name": "rustix",
+        "ecosystem": "crates.io",
+        "purl": "pkg:cargo/rustix"
+      },
+      "ranges": [
+        {
+          "type": "SEMVER",
+          "events": [
+            {
+              "introduced": "1.0.0"
+            },
+            {
+              "fixed": "1.1.6"
+            }
+          ]
+        }
+      ]
+    },
+    "references": [
+      {
+        "url": "https://crates.io/crates/rustix",
+        "type": "PACKAGE"
+      },
+      {
+        "url": "https://rustsec.org/advisories/RUSTSEC-2026-0486.html",
+        "type": "ADVISORY"
+      },
+      {
+        "url": "https://github.com/bytecodealliance/rustix/commit/8e6aaa6713d2bb64b1fdd8c472e3a32a10a76d70",
+        "type": "WEB"
+      }
+    ]
+  }
+]

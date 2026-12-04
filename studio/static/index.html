@@ -1,0 +1,256 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ARKUS Studio — Diskusi Bareng Kus hingga Video Jadi</title>
+  <link rel="icon" type="image/png" href="/static/arkus-logo.png">
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <img class="brand-logo" src="/static/arkus-logo.png" alt="Logo ARKUS">
+      <div>
+        <h1>ARKUS <span>Studio</span></h1>
+        <p>Diskusi ide, dialog &amp; shotlist bareng Kus — video &amp; suara jadi otomatis</p>
+      </div>
+    </div>
+    <div class="top-actions">
+      <span class="status-pill" id="llmStatusPill">Memuat asisten…</span>
+      <button class="btn ghost" id="newProjectBtn" type="button">+ Proyek Baru</button>
+      <button class="btn ghost" id="historyBtn" type="button">Riwayat</button>
+      <button class="btn ghost" id="aiSettingsBtn" type="button">Pengaturan AI</button>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <!-- KIRI: DISKUSI IDE DENGAN AI -->
+    <section class="pane chat-pane" aria-label="Diskusi dengan AI Produser">
+      <div class="pane-head">
+        <div>
+          <span class="kicker">LANGKAH 1 · DISKUSI BARENG KUS</span>
+          <h2>Ngobrol dengan ARKUS (Kus)</h2>
+        </div>
+      </div>
+
+      <div class="chat-stream" id="chatStream">
+        <div class="welcome-box" id="welcomeBox">
+          <h3>Hai! Saya ARKUS — panggil saja Kus.</h3>
+          <p>Ceritakan ide videomu ke Kus! Kita bisa bahas konsep, dialog, urutan shotlist, sampai suasananya. Coba pilih contoh di bawah atau ketik langsung:</p>
+          <div class="starter-grid">
+            <button class="starter-card" type="button" data-prompt="Buatkan video TikTok promosi kedai kopi hangat kekinian, suasana sinematik santai">
+              <strong>☕ Promo Kedai Kopi</strong>
+              <span>Format tegak · Suasana hangat</span>
+            </button>
+            <button class="starter-card" type="button" data-prompt="Bikin video edukasi singkat tentang Bumi dari orbit antariksa untuk YouTube">
+              <strong>🌍 Edukasi Luar Angkasa</strong>
+              <span>Format mendatar · Gaya edukasi</span>
+            </button>
+            <button class="starter-card" type="button" data-prompt="Buatkan video cerita kuliner dan wisata Sumatera Barat pakai logat Minang Padang yang hangat">
+              <strong>🏔️ Cerita Budaya Minang</strong>
+              <span>Dialek Minang · Suasana alami</span>
+            </button>
+            <button class="starter-card" type="button" data-prompt="Buat video pengumuman singkat rilis produk baru dengan gaya berita tegas dan cepat">
+              <strong>📣 Info Rilis Produk</strong>
+              <span>Gaya berita · Tempo cepat</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="quick-chips" id="quickChips" hidden>
+        <button class="chip" type="button" data-nudge="Ubah ke format vertikal untuk TikTok/Reels">📱 Format TikTok/Reels</button>
+        <button class="chip" type="button" data-nudge="Ubah suasana jadi lebih hangat dan sinematik">✨ Suasana Hangat</button>
+        <button class="chip" type="button" data-nudge="Pakai dialek Minang Padang yang ramah">🗣️ Logat Minang</button>
+        <button class="chip" type="button" data-nudge="Persingkat jadi 3 adegan yang padat dan cepat">⚡ Persingkat</button>
+      </div>
+
+      <form class="chat-composer" id="chatForm">
+        <textarea id="chatInput" rows="2" placeholder="Ceritakan idemu ke Kus, atau minta ubah dialog, shotlist, suasana…"></textarea>
+        <button class="btn primary" id="sendChatBtn" type="submit">Kirim</button>
+      </form>
+    </section>
+
+    <!-- KANAN: PAPAN RENCANA, FORM BAHAN KURANG & PRODUKSI -->
+    <section class="pane board-pane" aria-label="Rencana & Produksi Video">
+      <div class="board-tabs" role="tablist">
+        <button class="board-tab active" data-tab="plan" type="button">
+          <span class="step-num">1</span> Konsep &amp; Shotlist
+        </button>
+        <button class="board-tab" data-tab="materials" type="button">
+          <span class="step-num">2</span> Lengkapi Bahan
+          <span class="gap-badge" id="gapBadge" hidden>0</span>
+        </button>
+        <button class="board-tab" data-tab="output" type="button">
+          <span class="step-num">3</span> Hasil Video
+        </button>
+      </div>
+
+      <!-- TAB 1: KONSEP, SUASANA & SHOTLIST -->
+      <div class="board-panel active" id="panel-plan">
+        <div class="empty-plan" id="emptyPlanHint">
+          <p>Mulai ngobrol di sebelah kiri — konsep video, pilihan suasana, dialog, dan shotlist akan otomatis muncul di sini.</p>
+        </div>
+
+        <div id="planContent" hidden>
+          <div class="card">
+            <label class="field">
+              <span>Judul Video</span>
+              <input id="planTitle" type="text" maxlength="100" placeholder="Judul video">
+            </label>
+            <label class="field">
+              <span>Konsep Singkat</span>
+              <textarea id="planConcept" rows="2" maxlength="400" placeholder="Gambaran umum cerita video"></textarea>
+            </label>
+
+            <div class="setting-group">
+              <span class="group-label">Bentuk Video</span>
+              <div class="pill-row" id="formatPills"></div>
+            </div>
+
+            <div class="setting-group">
+              <span class="group-label">Suasana &amp; Warna</span>
+              <div class="pill-row" id="moodPills"></div>
+            </div>
+
+            <div class="grid-2">
+              <label class="field">
+                <span>Tempo Cerita</span>
+                <select id="paceSelect"></select>
+              </label>
+              <label class="field">
+                <span>Musik Latar</span>
+                <div class="inline-select-row">
+                  <select id="bgmSelect"></select>
+                  <button class="btn ghost small" id="previewBgmBtn" type="button" title="Dengar musik">▶</button>
+                </div>
+              </label>
+            </div>
+
+            <div class="grid-2">
+              <label class="field">
+                <span>Suara Narator</span>
+                <select id="voiceSelect"></select>
+              </label>
+              <label class="field">
+                <span>Bahasa / Logat</span>
+                <select id="dialectSelect"></select>
+              </label>
+            </div>
+          </div>
+
+          <div class="section-row">
+            <h3>Shotlist &amp; Dialog (<span id="shotCount">0</span> Adegan)</h3>
+            <button class="btn ghost small" id="addShotBtn" type="button">+ Tambah Adegan</button>
+          </div>
+
+          <div class="shots-list" id="shotsList"></div>
+
+          <div class="sticky-cta">
+            <button class="btn primary full" id="planProceedBtn" type="button">Lanjut Cek Bahan →</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 2: FORM KELENGKAPAN BAHAN -->
+      <div class="board-panel" id="panel-materials">
+        <div id="materialsSummary" class="status-banner"></div>
+        <div id="gapsContainer" class="gaps-list"></div>
+
+        <div class="ready-assets-section" id="readyAssetsSection" hidden>
+          <h4>Visual yang Sudah Terpasang</h4>
+          <div id="readyAssetsList" class="ready-assets-list"></div>
+        </div>
+
+        <div class="sticky-cta split-cta" id="materialsCta" hidden>
+          <button class="btn ghost" id="producePreviewBtn" type="button">Buat Preview Cepat</button>
+          <button class="btn primary" id="produceFinalBtn" type="button">Buat Video Sekarang ✨</button>
+        </div>
+      </div>
+
+      <!-- TAB 3: HASIL VIDEO -->
+      <div class="board-panel" id="panel-output">
+        <div class="empty-plan" id="outputEmpty">
+          <p>Belum ada video yang dirender di proyek ini. Lengkapi bahan lalu tekan <strong>Buat Video Sekarang</strong>.</p>
+        </div>
+
+        <div class="card" id="progressCard" hidden>
+          <div class="progress-head">
+            <strong id="progressStage">Menyiapkan produksi…</strong>
+            <span id="progressPercent">0%</span>
+          </div>
+          <div class="progress-track">
+            <div class="progress-fill" id="progressFill"></div>
+          </div>
+          <p class="muted" id="progressHint">Audio Studio sedang menyiapkan suara narasi dan Video Engine menyusun adegan.</p>
+          <div class="btn-row">
+            <button class="btn ghost small" id="cancelJobBtn" type="button">Batalkan</button>
+          </div>
+        </div>
+
+        <div class="card" id="resultCard" hidden>
+          <div class="result-head">
+            <h3>Video Siap Ditonton!</h3>
+            <span class="muted" id="resultMeta"></span>
+          </div>
+          <video id="resultVideo" controls playsinline></video>
+          <div class="btn-row">
+            <a class="btn primary" id="downloadVideoBtn" download>⬇ Unduh Video (MP4)</a>
+            <button class="btn ghost" id="reviseFromResultBtn" type="button">✏️ Ubah Bahan / Shotlist</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <audio id="auditionPlayer" hidden></audio>
+
+  <!-- MODAL: RIWAYAT PROYEK -->
+  <dialog class="modal" id="historyModal">
+    <div class="modal-head">
+      <h3>Riwayat Proyek Tersimpan</h3>
+      <button class="btn ghost small" id="closeHistoryBtn" type="button">Tutup</button>
+    </div>
+    <div class="modal-body" id="historyList"></div>
+  </dialog>
+
+  <!-- MODAL: PENGATURAN AI (OPSIONAL) -->
+  <dialog class="modal" id="aiSettingsModal">
+    <div class="modal-head">
+      <h3>Pengaturan Asisten AI (Opsional)</h3>
+      <button class="btn ghost small" id="closeAiSettingsBtn" type="button">Tutup</button>
+    </div>
+    <form class="modal-body" id="aiSettingsForm">
+      <p class="muted">Aplikasi sudah memiliki Asisten Produser Lokal bawaan. Jika kamu menjalankan Ollama lokal atau punya API key Gemini / OpenAI, kamu bisa menghubungkannya di sini.</p>
+      <label class="field">
+        <span>Mode Asisten AI</span>
+        <select id="llmProviderSelect">
+          <option value="auto">Otomatis (Pakai Ollama jika aktif, jika tidak pakai Asisten Lokal)</option>
+          <option value="builtin">Asisten Produser Lokal (Tanpa internet / API key)</option>
+          <option value="ollama">Ollama Lokal</option>
+          <option value="gemini">Google Gemini API</option>
+          <option value="openai">OpenAI / Groq / LM Studio (Kompatibel OpenAI)</option>
+        </select>
+      </label>
+      <label class="field">
+        <span>Alamat Server LLM (untuk Ollama / OpenAI-compatible)</span>
+        <input id="llmBaseUrl" type="text" placeholder="http://127.0.0.1:11434/v1">
+      </label>
+      <label class="field">
+        <span>Nama Model</span>
+        <input id="llmModel" type="text" placeholder="Contoh: llama3.1, qwen2.5, atau gemini-2.5-flash">
+      </label>
+      <label class="field">
+        <span>API Key (kosongkan untuk Ollama / Asisten Lokal)</span>
+        <input id="llmApiKey" type="password" placeholder="Masukkan API key jika pakai layanan cloud">
+      </label>
+      <div class="btn-row end">
+        <button class="btn primary" type="submit">Simpan Pengaturan</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
