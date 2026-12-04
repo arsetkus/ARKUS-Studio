@@ -61,10 +61,11 @@ def compile_plan_to_project(
 
     voice_id = (plan.get("voice_id") or "tutur-f1").strip()
     dialect = (plan.get("dialect") or "id").strip()
+    char_map = {c.get("id"): c for c in (plan.get("characters") or []) if isinstance(c, dict) and c.get("id")}
 
-    # Step 1: Prepare cue texts per shot
+    # Step 1: Prepare cue texts and per-shot speaker voice
     shot_cues: list[list[tuple[str, list[str]]]] = []
-    flat_spoken: list[str] = []
+    flat_cues: list[tuple[str, str]] = []
     for shot in shots:
         dialogue = " ".join((shot.get("dialogue") or "").split()).strip()
         if dialogue:
@@ -72,8 +73,12 @@ def compile_plan_to_project(
         else:
             units = []
         shot_cues.append(units)
+        char = char_map.get(shot.get("character_id", ""))
+        shot_voice = (char.get("voice_id") if char else "") or voice_id
+        if shot_voice == "voice-clone-needed":
+            shot_voice = voice_id
         for spoken, _cards in units:
-            flat_spoken.append(spoken)
+            flat_cues.append((spoken, shot_voice))
 
     # Step 2: Synthesize voiceover cues via Audio Studio (if voice enabled & cues exist)
     voice_folder_rel: str | None = None
@@ -81,8 +86,9 @@ def compile_plan_to_project(
     cue_durations: list[float] = []
     cue_spoken_texts: list[str] = []
 
-    if voice_id != "none" and flat_spoken:
-        if voice_id == "voice-clone-needed":
+    has_any_voice = any(v != "none" for _s, v in flat_cues)
+    if has_any_voice and flat_cues:
+        if any(v == "voice-clone-needed" for _s, v in flat_cues):
             raise ValueError("Anda memilih suara pribadi. Silakan rekam atau pilih profil suara terlebih dahulu.")
         rel = f"generated-voice/{uuid.uuid4().hex}"
         dest_dir = ASSETS / rel
@@ -90,22 +96,26 @@ def compile_plan_to_project(
         voice_folder_rel = rel
         voice_folder_abs = dest_dir
         try:
-            total_cues = len(flat_spoken)
-            for idx, line in enumerate(flat_spoken):
+            total_cues = len(flat_cues)
+            for idx, (line, cue_voice) in enumerate(flat_cues):
                 if cancel and cancel.is_set():
                     raise RuntimeError("Produksi dibatalkan.")
+                if cue_voice == "none":
+                    cue_durations.append(max(2.0, len(line.split()) / 2.4))
+                    cue_spoken_texts.append(line)
+                    continue
                 if progress:
                     pct = 5 + round((idx / max(1, total_cues)) * 35)
                     progress(pct, f"Membuat suara narasi ({idx + 1}/{total_cues})…")
                 clip_path = dest_dir / f"cue-{idx:03}.wav"
-                if voice_id.startswith("external:"):
+                if cue_voice.startswith("external:"):
                     from .external_providers import synthesize_external_audio
 
                     meta = synthesize_external_audio(line, clip_path)
                 else:
                     meta = audio_engine.synthesize_to_path(
                         text=line,
-                        voice_id=voice_id,
+                        voice_id=cue_voice,
                         destination=clip_path,
                         dialect=dialect,
                         preset=mood["dsp_preset"],
@@ -117,7 +127,7 @@ def compile_plan_to_project(
             shutil.rmtree(dest_dir, ignore_errors=True)
             raise
     else:
-        for line in flat_spoken:
+        for line, _v in flat_cues:
             cue_durations.append(max(2.0, len(line.split()) / 2.4))
             cue_spoken_texts.append(line)
 
@@ -224,6 +234,19 @@ def compile_plan_to_project(
                         "color": mood["accent"],
                     })
 
+            char_obj = char_map.get(shot.get("character_id", ""))
+            speaker_name = (char_obj.get("name") if char_obj else shot.get("character_name")) or ""
+            if speaker_name:
+                layers.append({
+                    "type": "text",
+                    "content": speaker_name[:32].upper(),
+                    "x": 0.075,
+                    "y": max(0.04, accent_y - (0.036 if is_portrait else 0.042)),
+                    "size": 0.022 if is_portrait else 0.024,
+                    "font": "mono",
+                    "color": mood["accent"],
+                })
+
             layers.append({
                 "type": "shape",
                 "kind": "rect",
@@ -284,7 +307,7 @@ def compile_plan_to_project(
                         })
                         boundary = cutoff
 
-                    if voice_folder_rel:
+                    if voice_folder_rel and flat_cues[cue_idx][1] != "none":
                         layers.append({
                             "type": "audio",
                             "src": f"{voice_folder_rel}/cue-{cue_idx:03}.wav",

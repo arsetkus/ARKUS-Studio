@@ -173,6 +173,11 @@ function renderPlan() {
 
   plan.shots.forEach((shot, idx) => {
     const hasVisual = Boolean(shot.asset_src) || shot.visual_mode === "text_only";
+    const chars = plan.characters || [];
+    const charObj = chars.find((c) => c.id === shot.character_id);
+    const charOpts = [`<option value="">Narator Utama</option>`]
+      .concat(chars.map((c) => `<option value="${escapeHtml(c.id)}">🗣️ ${escapeHtml(c.name)}</option>`))
+      .join("");
     const card = document.createElement("div");
     card.className = "shot-card";
     const thumbHtml = shot.asset_src
@@ -186,6 +191,7 @@ function renderPlan() {
           <span class="badge ${hasVisual ? "ok" : "warn"}">${hasVisual ? "✓ Bahan Siap" : "⚠ Butuh Visual"}</span>
         </div>
         <div class="btn-row">
+          ${chars.length ? `<select class="shot-char-select" data-field="character_id" aria-label="Tokoh pembicara">${charOpts}</select>` : ""}
           ${plan.shots.length > 1 ? `<button class="btn ghost small" data-action="del-shot" type="button">Hapus</button>` : ""}
         </div>
       </div>
@@ -208,6 +214,16 @@ function renderPlan() {
         <button class="btn ghost small" data-action="fix-visual" type="button">${hasVisual ? "Ganti" : "Isi Bahan"}</button>
       </div>
     `;
+
+    const charSel = card.querySelector('[data-field="character_id"]');
+    if (charSel) {
+      charSel.value = shot.character_id || "";
+      charSel.onchange = (e) => {
+        shot.character_id = e.target.value;
+        const picked = chars.find((c) => c.id === shot.character_id);
+        shot.character_name = picked ? picked.name : "";
+      };
+    }
 
     card.querySelector('[data-field="title"]').addEventListener("input", (e) => {
       shot.title = e.target.value;
@@ -236,6 +252,8 @@ function renderPlan() {
       const btn = e.currentTarget;
       const text = (shot.dialogue || "").trim();
       if (!text) return;
+      const activeChar = (state.plan.characters || []).find((c) => c.id === shot.character_id);
+      const voiceId = (activeChar && activeChar.voice_id) || state.plan.voice_id;
       btn.disabled = true;
       btn.textContent = "Memproses…";
       try {
@@ -244,7 +262,7 @@ function renderPlan() {
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
             text,
-            voice_id: state.plan.voice_id,
+            voice_id: voiceId,
             dialect: state.plan.dialect,
             mood: state.plan.mood,
           }),
@@ -705,7 +723,210 @@ function loadSeriesIntoEditor(seriesObj) {
   }
 
   renderSeriesPillsAndAssets();
+  renderSeriesCharacters();
   renderSeriesList();
+}
+
+function renderSeriesCharacters() {
+  const s = state.editingSeries;
+  const wrap = $("#seriesCharactersList");
+  if (!s || !wrap) return;
+  const chars = s.characters || (s.characters = []);
+  wrap.innerHTML = "";
+  if (!chars.length) {
+    wrap.innerHTML = `<p class="muted">Belum ada tokoh. Klik <strong>+ Tambah Tokoh</strong> untuk membuat karakter.</p>`;
+    return;
+  }
+  const voiceOptsHtml = (state.bootstrap?.voices || [])
+    .map((v) => `<option value="${escapeHtml(v.id)}">${escapeHtml(v.name)}</option>`)
+    .join("");
+
+  chars.forEach((ch, idx) => {
+    const card = document.createElement("div");
+    card.className = "char-card";
+    const avatarHtml = ch.photo_src
+      ? `<img class="char-avatar" src="/api/studio/assets/thumbnail?src=${encodeURIComponent(ch.photo_src)}" alt="${escapeHtml(ch.name)}">`
+      : `<div class="char-avatar-placeholder">${escapeHtml((ch.name || "T")[0].toUpperCase())}</div>`;
+
+    card.innerHTML = `
+      <div class="char-head">
+        <span class="badge">Tokoh ${idx + 1}</span>
+        ${chars.length > 1 ? `<button class="btn ghost small danger" data-act="del-char" type="button">Hapus</button>` : ""}
+      </div>
+      <div class="char-profile-row">
+        ${avatarHtml}
+        <div class="btn-row">
+          <label class="btn small">
+            📷 Foto Tokoh
+            <input type="file" data-act="upload-photo" accept="image/png,image/jpeg,image/webp" hidden>
+          </label>
+          ${ch.photo_src ? `<button class="btn ghost small" data-act="clear-photo" type="button">Hapus Foto</button>` : ""}
+        </div>
+      </div>
+      <div class="grid-2">
+        <label class="field">
+          <span>Nama Tokoh</span>
+          <input type="text" data-field="name" maxlength="60" value="${escapeHtml(ch.name)}" placeholder="Contoh: Arkus">
+        </label>
+        <label class="field">
+          <span>Peran / Sifat</span>
+          <input type="text" data-field="role" maxlength="80" value="${escapeHtml(ch.role)}" placeholder="Contoh: Host / Ayah">
+        </label>
+      </div>
+      <label class="field">
+        <span>Karakter &amp; Gaya Bicara</span>
+        <input type="text" data-field="personality" maxlength="200" value="${escapeHtml(ch.personality)}" placeholder="Hangat, bijak, santai...">
+      </label>
+      <label class="field">
+        <span>Suara Tokoh</span>
+        <div class="inline-select-row">
+          <select data-field="voice_id">${voiceOptsHtml}</select>
+          <button class="btn ghost small" data-act="test-char-voice" type="button" title="Dengar suara tokoh">▶ Dengar</button>
+        </div>
+      </label>
+      <div class="field">
+        <span>Contoh Suara Tokoh (Opsional — untuk Voice Clone)</span>
+        <div class="btn-row">
+          <button class="btn small" data-act="rec-sample" type="button">🎙️ Rekam Contoh</button>
+          <label class="btn small">
+            📁 Unggah Suara
+            <input type="file" data-act="upload-sample" accept="audio/*" hidden>
+          </label>
+          ${ch.voice_sample_src ? `<button class="btn ghost small" data-act="play-sample" type="button">▶ Putar Contoh</button>` : ""}
+        </div>
+        <small class="muted" data-role="sample-status">${ch.voice_sample_src ? `Contoh terpasang: ${escapeHtml(ch.voice_sample_src)}` : "Belum ada rekaman contoh suara"}</small>
+      </div>
+    `;
+
+    const voiceSel = card.querySelector('[data-field="voice_id"]');
+    if ([...voiceSel.options].some((o) => o.value === ch.voice_id)) {
+      voiceSel.value = ch.voice_id;
+    }
+
+    card.querySelector('[data-field="name"]').oninput = (e) => { ch.name = e.target.value; };
+    card.querySelector('[data-field="role"]').oninput = (e) => { ch.role = e.target.value; };
+    card.querySelector('[data-field="personality"]').oninput = (e) => { ch.personality = e.target.value; };
+    voiceSel.onchange = (e) => { ch.voice_id = e.target.value; };
+
+    const delBtn = card.querySelector('[data-act="del-char"]');
+    if (delBtn) {
+      delBtn.onclick = () => {
+        chars.splice(idx, 1);
+        renderSeriesCharacters();
+      };
+    }
+
+    card.querySelector('[data-act="upload-photo"]').onchange = async (e) => {
+      const f = e.target.files?.[0];
+      if (!f) return;
+      const fd = new FormData();
+      fd.append("file", f);
+      fd.append("tags", `tokoh photo ${ch.name}`);
+      try {
+        const res = await api("/api/studio/assets/upload", { method: "POST", body: fd });
+        ch.photo_src = res.asset.src;
+        renderSeriesCharacters();
+      } catch (err) {
+        alert(err.message);
+      }
+    };
+
+    const clearPhotoBtn = card.querySelector('[data-act="clear-photo"]');
+    if (clearPhotoBtn) {
+      clearPhotoBtn.onclick = () => {
+        ch.photo_src = "";
+        renderSeriesCharacters();
+      };
+    }
+
+    card.querySelector('[data-act="test-char-voice"]').onclick = async (e) => {
+      const btn = e.currentTarget;
+      btn.disabled = true;
+      btn.textContent = "…";
+      try {
+        const res = await api("/api/studio/voice/preview", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            text: `Halo, saya ${ch.name || "Arkus"}, senang bisa ngobrol bersama kamu hari ini.`,
+            voice_id: ch.voice_id,
+            dialect: $("#seriesDialect").value || "id",
+            mood: s.mood || "cinematic",
+          }),
+        });
+        const player = $("#auditionPlayer");
+        player.src = res.audio_url;
+        await player.play();
+      } catch (err) {
+        alert(err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "▶ Dengar";
+      }
+    };
+
+    const playSampleBtn = card.querySelector('[data-act="play-sample"]');
+    if (playSampleBtn) {
+      playSampleBtn.onclick = async () => {
+        const player = $("#auditionPlayer");
+        player.src = `/api/studio/assets/preview?src=${encodeURIComponent(ch.voice_sample_src)}`;
+        await player.play();
+      };
+    }
+
+    const uploadVoiceSample = async (blob, filename) => {
+      const st = card.querySelector('[data-role="sample-status"]');
+      st.textContent = "Memproses contoh suara tokoh…";
+      const fd = new FormData();
+      fd.append("name", ch.name || `Tokoh ${idx + 1}`);
+      fd.append("reference_text", `Halo, saya ${ch.name || "Arkus"}, selamat datang di ${$("#seriesName").value || "acara kami"}.`);
+      fd.append("dialect_hint", $("#seriesDialect").value || "id");
+      fd.append("audio", blob, filename);
+      try {
+        const res = await api("/api/studio/characters/voice-sample", { method: "POST", body: fd });
+        ch.voice_sample_src = res.voice_sample_src;
+        ch.voice_id = res.voice_id;
+        await reloadBootstrap();
+        renderSeriesCharacters();
+      } catch (err) {
+        st.textContent = `Gagal: ${err.message}`;
+      }
+    };
+
+    card.querySelector('[data-act="upload-sample"]').onchange = (e) => {
+      const f = e.target.files?.[0];
+      if (f) uploadVoiceSample(f, f.name);
+    };
+
+    const recBtn = card.querySelector('[data-act="rec-sample"]');
+    recBtn.onclick = async () => {
+      const st = card.querySelector('[data-role="sample-status"]');
+      if (state.recorder && state.recorder.state === "recording") {
+        state.recorder.stop();
+        recBtn.textContent = "🎙️ Rekam Contoh";
+        return;
+      }
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        state.recordedChunks = [];
+        const rec = new MediaRecorder(stream);
+        state.recorder = rec;
+        rec.ondataavailable = (ev) => { if (ev.data.size > 0) state.recordedChunks.push(ev.data); };
+        rec.onstop = () => {
+          stream.getTracks().forEach((t) => t.stop());
+          const blob = new Blob(state.recordedChunks, { type: "audio/webm" });
+          uploadVoiceSample(blob, "contoh-suara.webm");
+        };
+        rec.start();
+        recBtn.textContent = "⏹️ Stop Rekam";
+        st.textContent = "Merekam 5–15 detik… klik Stop jika selesai.";
+      } catch {
+        st.textContent = "Mikrofon tidak tersedia; silakan unggah file audio.";
+      }
+    };
+
+    wrap.appendChild(card);
+  });
 }
 
 function renderSeriesPillsAndAssets() {
@@ -1019,6 +1240,21 @@ function bindEvents() {
 
   // Series editor events
   $("#newSeriesBtn").onclick = () => loadSeriesIntoEditor(structuredClone(state.bootstrap.default_series));
+  $("#addCharacterBtn").onclick = () => {
+    if (!state.editingSeries) return;
+    if (!Array.isArray(state.editingSeries.characters)) state.editingSeries.characters = [];
+    const num = state.editingSeries.characters.length + 1;
+    state.editingSeries.characters.push({
+      id: `tokoh-${Math.random().toString(16).slice(2, 8)}`,
+      name: `Tokoh ${num}`,
+      role: "Co-Host / Narasumber",
+      personality: "Ramah dan antusias",
+      photo_src: "",
+      voice_id: state.editingSeries.voice_id || "tutur-f1",
+      voice_sample_src: "",
+    });
+    renderSeriesCharacters();
+  };
 
   const uploadSeriesAsset = async (file, tags, onDone) => {
     const fd = new FormData();

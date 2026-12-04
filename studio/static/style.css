@@ -435,6 +435,14 @@ button, input, select, textarea { font: inherit; color: inherit; }
 }
 .badge.ok { color: var(--teal); border-color: rgba(52, 211, 153, 0.4); }
 .badge.warn { color: var(--amber); border-color: rgba(245, 158, 11, 0.4); }
+.shot-char-select {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 5px 8px;
+  font-size: 12px;
+  color: var(--ink);
+}
 
 .shot-visual-row {
   display: flex; gap: 10px; align-items: center;
@@ -516,6 +524,54 @@ button, input, select, textarea { font: inherit; color: inherit; }
   gap: 12px;
   padding-top: 6px;
   border-top: 1px solid var(--border);
+}
+
+.characters-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+  gap: 12px;
+}
+.char-card {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 13px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.char-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+.char-profile-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.char-avatar {
+  width: 52px;
+  height: 52px;
+  border-radius: 12px;
+  object-fit: cover;
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  flex-shrink: 0;
+}
+.char-avatar-placeholder {
+  width: 52px;
+  height: 52px;
+  border-radius: 12px;
+  border: 1px dashed var(--border);
+  background: var(--surface-2);
+  display: grid;
+  place-items: center;
+  color: var(--muted);
+  font-weight: 700;
+  font-size: 16px;
+  flex-shrink: 0;
 }
 
 /* GAPS FORM */

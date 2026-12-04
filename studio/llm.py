@@ -41,6 +41,7 @@ def default_plan() -> dict[str, Any]:
         "bgm": "auto",
         "brand_name": "",
         "logo_src": "",
+        "characters": [],
         "is_promo": False,
         "shots": [],
     }
@@ -56,6 +57,8 @@ def _new_shot(
     asset_src: str = "",
     asset_kind: str = "",
     visual_mode: str = "auto_match",
+    character_id: str = "",
+    character_name: str = "",
 ) -> dict[str, Any]:
     return {
         "id": uuid.uuid4().hex[:10],
@@ -67,6 +70,8 @@ def _new_shot(
         "asset_src": str(asset_src).strip(),
         "asset_kind": asset_kind if asset_kind in {"image", "video"} else "",
         "visual_mode": visual_mode if visual_mode in {"auto_match", "asset", "card", "text_only"} else "auto_match",
+        "character_id": str(character_id).strip()[:32],
+        "character_name": str(character_name).strip()[:60],
     }
 
 
@@ -104,6 +109,8 @@ def normalize_plan(raw: dict[str, Any] | None, fallback: dict[str, Any] | None =
         out["brand_name"] = " ".join(raw["brand_name"].split())[:80]
     if isinstance(raw.get("is_promo"), bool):
         out["is_promo"] = raw["is_promo"]
+    if isinstance(raw.get("characters"), list):
+        out["characters"] = [c for c in raw["characters"][:8] if isinstance(c, dict)]
 
     if isinstance(raw.get("shots"), list):
         shots: list[dict[str, Any]] = []
@@ -119,6 +126,8 @@ def normalize_plan(raw: dict[str, Any] | None, fallback: dict[str, Any] | None =
             visual_mode = str(item.get("visual_mode") or (prev.get("visual_mode") if prev else "") or "").strip()
             if not visual_mode:
                 visual_mode = "asset" if asset_src else "auto_match"
+            char_id = str(item.get("character_id") if "character_id" in item else (prev.get("character_id") if prev else "") or "").strip()
+            char_name = str(item.get("character_name") if "character_name" in item else (prev.get("character_name") if prev else "") or "").strip()
             shot = _new_shot(
                 title=item.get("title") or f"Adegan {idx + 1}",
                 dialogue=item.get("dialogue") or "",
@@ -128,13 +137,15 @@ def normalize_plan(raw: dict[str, Any] | None, fallback: dict[str, Any] | None =
                 asset_src=asset_src,
                 asset_kind=asset_kind,
                 visual_mode=visual_mode,
+                character_id=char_id,
+                character_name=char_name,
             )
             if isinstance(item.get("id"), str) and item["id"].strip():
                 shot["id"] = item["id"].strip()[:24]
             shots.append(shot)
         out["shots"] = shots
 
-    # Try auto-matching local assets or applying reusable series assets for shots without an asset yet
+    # Try auto-matching local assets or applying reusable series/character assets for shots without an asset yet
     active_series = get_series(out["series_id"]) if out.get("series_id") else None
     if active_series:
         if not out.get("series_name"):
@@ -143,8 +154,13 @@ def normalize_plan(raw: dict[str, Any] | None, fallback: dict[str, Any] | None =
             out["logo_src"] = active_series["logo_src"]
         if not out.get("brand_name") and active_series.get("brand_name"):
             out["brand_name"] = active_series["brand_name"]
+        if not out.get("characters") and active_series.get("characters"):
+            out["characters"] = active_series["characters"]
 
+    char_map = {c.get("id"): c for c in out.get("characters", []) if c.get("id")}
     for idx, shot in enumerate(out["shots"]):
+        if shot.get("character_id") and shot["character_id"] in char_map:
+            shot["character_name"] = char_map[shot["character_id"]].get("name", "")
         if not shot["asset_src"] and shot["visual_mode"] == "auto_match":
             if active_series:
                 if (shot.get("role") == "hook" or idx == 0) and active_series.get("cover_src"):
@@ -157,6 +173,12 @@ def normalize_plan(raw: dict[str, Any] | None, fallback: dict[str, Any] | None =
                     shot["asset_kind"] = active_series.get("closing_kind") or "image"
                     shot["visual_mode"] = "asset"
                     continue
+            char = char_map.get(shot.get("character_id", ""))
+            if char and char.get("photo_src"):
+                shot["asset_src"] = char["photo_src"]
+                shot["asset_kind"] = "image"
+                shot["visual_mode"] = "asset"
+                continue
             src, kind = scene_visual(out["title"], shot["title"], f"{shot['dialogue']} {shot['visual_description']}")
             if src and kind:
                 shot["asset_src"] = src
@@ -326,6 +348,11 @@ def _series_prompt_context(current_plan: dict[str, Any]) -> str:
     s = get_series(sid)
     if not s:
         return ""
+    chars = s.get("characters") or []
+    char_lines = ""
+    if chars:
+        items = [f"  * id=\"{c['id']}\", nama={c['name']} ({c.get('role', 'Tokoh')}), karakter={c.get('personality', '-')}" for c in chars]
+        char_lines = "- Daftar Tokoh & Karakter (isi field `character_id` pada tiap shot sesuai pembicaranya):\n" + "\n".join(items) + "\n"
     return (
         f"\nBrief Serial Aktif ({s['name']}):\n"
         f"- Deskripsi serial: {s.get('brief', '-')}\n"
@@ -333,6 +360,7 @@ def _series_prompt_context(current_plan: dict[str, Any]) -> str:
         f"- Target penonton: {s.get('audience', '-')}\n"
         f"- Kalimat pembuka khas: {s.get('opening_phrase', '-')}\n"
         f"- Kalimat penutup khas: {s.get('closing_phrase', '-')}\n"
+        f"{char_lines}"
         f"Pertahankan format ({s.get('format')}), suasana ({s.get('mood')}), tempo ({s.get('pace')}), "
         f"suara ({s.get('voice_id')}), dialek ({s.get('dialect')}), dan BGM ({s.get('bgm')}) kecuali user meminta diubah.\n"
     )
@@ -819,6 +847,7 @@ def _builtin_producer_turn(message: str, current_plan: dict[str, Any]) -> tuple[
         plan["bgm"] = active_series.get("bgm", plan["bgm"])
         plan["brand_name"] = active_series.get("brand_name") or active_series.get("name", "")
         plan["logo_src"] = active_series.get("logo_src", "")
+        plan["characters"] = active_series.get("characters") or []
     else:
         plan["title"] = subject[:70] if subject != "Cerita Pilihan Anda" else "Konsep Video Kreatif"
         plan["concept"] = f"Video {FORMAT_PRESETS[plan['format']]['label'].lower()} bertema {subject} dengan pendekatan yang ringkas dan memikat."
@@ -834,6 +863,12 @@ def _builtin_producer_turn(message: str, current_plan: dict[str, Any]) -> tuple[
             shots[0]["dialogue"] = f"{opening} {shots[0]['dialogue']}".strip()[:600]
         if closing:
             shots[-1]["dialogue"] = f"{shots[-1]['dialogue']} {closing}".strip()[:600]
+    chars = plan.get("characters") or []
+    if chars and shots:
+        for s_idx, sh in enumerate(shots):
+            chosen = chars[s_idx % len(chars)]
+            sh["character_id"] = chosen.get("id", "")
+            sh["character_name"] = chosen.get("name", "")
     plan["shots"] = shots
     plan = normalize_plan(plan)
 

@@ -461,6 +461,43 @@ def create_app() -> FastAPI:
         except ValueError as exc:
             raise HTTPException(status_code=400, detail=str(exc)) from exc
 
+    @app.post("/api/studio/characters/voice-sample")
+    async def upload_character_voice_sample(
+        name: str = Form(...),
+        reference_text: str = Form("Halo semuanya, selamat datang di ARKUS Keluarga Podcast."),
+        dialect_hint: str = Form("id"),
+        audio: UploadFile = File(...),
+    ):
+        data = await audio.read(MAX_UPLOAD_BYTES + 1)
+        if len(data) > MAX_UPLOAD_BYTES:
+            raise HTTPException(status_code=413, detail="Ukuran audio maksimal 64 MiB.")
+        slug_base = re.sub(r"[^a-z0-9]+", "-", name.lower()).strip("-")[:24] or "tokoh"
+        pid = f"{slug_base}-{uuid.uuid4().hex[:6]}"
+        try:
+            prof = create_profile(
+                profile_id=pid,
+                name=name.strip()[:60],
+                reference_text=reference_text.strip() or "Contoh suara tokoh.",
+                audio_bytes=data,
+                filename=audio.filename or "sample.webm",
+                dialect_hint=dialect_hint,
+            )
+            wav_bytes = Path(prof["reference_wav"]).read_bytes()
+            stored = store_media(
+                f"tokoh-{slug_base}.wav",
+                io.BytesIO(wav_bytes),
+                len(wav_bytes),
+                tags=f"tokoh voice {name}",
+            )
+            return {
+                "ok": True,
+                "voice_id": f"profile:{prof['id']}",
+                "voice_sample_src": stored["src"],
+                "profile": prof,
+            }
+        except (ProjectError, ValueError, OSError) as exc:
+            raise HTTPException(status_code=400, detail=str(exc)) from exc
+
     @app.post("/api/studio/produce", status_code=202)
     def produce_video(req: ProduceRequest):
         plan = normalize_plan(req.plan)

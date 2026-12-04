@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>ARKUS Studio — Diskusi Bareng Kus hingga Video Jadi</title>
   <link rel="icon" type="image/png" href="/static/arkus-logo.png">
-  <link rel="stylesheet" href="/static/style.css?v=5">
+  <link rel="stylesheet" href="/static/style.css?v=6">
 </head>
 <body>
   <header class="topbar">
@@ -375,6 +375,18 @@
           </div>
         </div>
 
+        <!-- BAGIAN 3: TOKOH & KARAKTER SERIAL -->
+        <div class="card">
+          <div class="section-row">
+            <div>
+              <h3>3. Tokoh &amp; Karakter Serial</h3>
+              <p class="muted">Atur foto, karakter, dan contoh suara masing-masing tokoh (mis. Tokoh 1: Arkus) agar setiap tokoh punya suara dan ciri khas sendiri.</p>
+            </div>
+            <button class="btn ghost small" id="addCharacterBtn" type="button">+ Tambah Tokoh</button>
+          </div>
+          <div class="characters-grid" id="seriesCharactersList"></div>
+        </div>
+
         <div class="series-save-bar">
           <span class="muted" id="seriesSaveStatus"></span>
           <button class="btn primary" id="saveSeriesBtn" type="submit">💾 Simpan Brief &amp; Properti Serial</button>
@@ -523,6 +535,6 @@
     </form>
   </dialog>
 
-  <script src="/static/app.js?v=5"></script>
+  <script src="/static/app.js?v=6"></script>
 </body>
 </html>

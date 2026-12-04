@@ -207,7 +207,9 @@ class TestCreativeStudio(unittest.TestCase):
         session_id: str | None = None
         try:
             boot = routes["/api/studio/bootstrap"]()
-            self.assertTrue(any(s["series_id"] == "arkus-keluarga-podcast" for s in boot["series"]))
+            arkus_series = next((s for s in boot["series"] if s["series_id"] == "arkus-keluarga-podcast"), None)
+            self.assertIsNotNone(arkus_series)
+            self.assertTrue(any(c["name"] == "Arkus" for c in arkus_series.get("characters", [])))
 
             saved = routes["/api/studio/series"](
                 SeriesSaveRequest(
@@ -227,6 +229,24 @@ class TestCreativeStudio(unittest.TestCase):
                         "logo_src": "art/orbit.jpg",
                         "cover_src": "art/orbit.jpg",
                         "closing_src": "art/cycle.png",
+                        "characters": [
+                            {
+                                "id": "tokoh-arkus",
+                                "name": "Arkus",
+                                "role": "Host Utama",
+                                "personality": "Hangat dan bijak",
+                                "photo_src": "art/velocity.jpg",
+                                "voice_id": "tutur-m1",
+                            },
+                            {
+                                "id": "tokoh-sari",
+                                "name": "Sari",
+                                "role": "Co-Host",
+                                "personality": "Ceria dan praktis",
+                                "photo_src": "art/north-ridge.jpg",
+                                "voice_id": "tutur-f1",
+                            },
+                        ],
                     }
                 )
             )
@@ -235,6 +255,7 @@ class TestCreativeStudio(unittest.TestCase):
             plan_defaults = saved["plan_defaults"]
             self.assertEqual(plan_defaults["series_id"], created_series_id)
             self.assertEqual(plan_defaults["logo_src"], "art/orbit.jpg")
+            self.assertEqual(len(plan_defaults["characters"]), 2)
 
             chat = routes["/api/studio/chat"](
                 ChatRequest(
@@ -250,9 +271,24 @@ class TestCreativeStudio(unittest.TestCase):
             self.assertEqual(ep_plan["logo_src"], "art/orbit.jpg")
             self.assertIn("Halo Ayah Bunda!", ep_plan["shots"][0]["dialogue"])
             self.assertIn("Sampai jumpa minggu depan!", ep_plan["shots"][-1]["dialogue"])
-            # Reusable cover and closing visuals auto-attached
+            # Reusable cover and closing visuals auto-attached, and middle shot gets character photo
             self.assertEqual(ep_plan["shots"][0]["asset_src"], "art/orbit.jpg")
+            self.assertEqual(ep_plan["shots"][1]["character_id"], "tokoh-sari")
+            self.assertEqual(ep_plan["shots"][1]["asset_src"], "art/north-ridge.jpg")
             self.assertEqual(ep_plan["shots"][-1]["asset_src"], "art/cycle.png")
+
+            # Verify multi-character compilation produces valid storyboard without error
+            from studio.compiler import compile_plan_to_project
+            compiled = compile_plan_to_project(ep_plan, app.state.audio_engine)
+            self.assertEqual(len(compiled["scenes"]), len(ep_plan["shots"]))
+            voice_dirs = {
+                Path(layer["src"]).parent
+                for sc in compiled["scenes"]
+                for layer in sc["layers"]
+                if layer["type"] == "audio" and layer["src"].startswith("generated-voice/")
+            }
+            for vd in voice_dirs:
+                shutil.rmtree(ASSETS / vd, ignore_errors=True)
         finally:
             if created_series_id:
                 routes["/api/studio/series/{series_id}"](created_series_id)
