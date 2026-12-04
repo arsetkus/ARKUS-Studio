@@ -22,19 +22,23 @@ DEFAULT_HOST = "127.0.0.1"
 DEFAULT_PORT = int(os.environ.get("ARKUS_AUDIO_PORT", "8770"))
 SERVER_STATE_FILE = DATA_DIR / "server.json"
 
+def _venv_python(venv_dir: Path) -> Path:
+    return venv_dir / ("Scripts" if os.name == "nt" else "bin") / ("python.exe" if os.name == "nt" else "python")
+
+
 # Existing local runtimes discovered in .runtime/
-TUTUR_PYTHON = RUNTIME_DIR / "tutur-venv" / "Scripts" / "python.exe"
+TUTUR_PYTHON = _venv_python(RUNTIME_DIR / "tutur-venv")
 TUTUR_MODEL = RUNTIME_DIR / "tutur-v1" / "tutur.onnx"
 TUTUR_CONFIG = RUNTIME_DIR / "tutur-v1" / "tutur.onnx.json"
 
-AUDIO8_PYTHON = RUNTIME_DIR / "audio8-venv" / "Scripts" / "python.exe"
+AUDIO8_PYTHON = _venv_python(RUNTIME_DIR / "audio8-venv")
 AUDIO8_MODEL_DIR = RUNTIME_DIR / "audio8-realistic-air" / "ready"
 ARSET_PROFILE_DIR = RUNTIME_DIR / "voice-clone"
 
-SUPERTONIC_PYTHON = RUNTIME_DIR / "vo-venv" / "Scripts" / "python.exe"
+SUPERTONIC_PYTHON = _venv_python(RUNTIME_DIR / "vo-venv")
 SUPERTONIC_MODEL_DIR = RUNTIME_DIR / "vo-model"
 
-ESPEAK_EXE = RUNTIME_DIR / "espeak" / "eSpeak NG" / "espeak-ng.exe"
+ESPEAK_EXE = shutil.which("espeak-ng") or str(RUNTIME_DIR / "espeak" / "eSpeak NG" / "espeak-ng.exe")
 ESPEAK_DATA = RUNTIME_DIR / "espeak" / "eSpeak NG" / "espeak-ng-data"
 
 
@@ -42,7 +46,8 @@ def find_binary(name: str) -> str | None:
     found = shutil.which(name)
     if found:
         return found
-    candidate = RUNTIME_DIR / "ffmpeg" / f"{name}.exe"
+    suffix = ".exe" if os.name == "nt" else ""
+    candidate = RUNTIME_DIR / "ffmpeg" / f"{name}{suffix}"
     return str(candidate) if candidate.is_file() else None
 
 

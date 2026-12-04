@@ -194,7 +194,7 @@ def create_app() -> FastAPI:
 
     app.add_middleware(
         CORSMiddleware,
-        allow_origin_regex=r"^https?://(127\.0\.0\.1|localhost)(:\d+)?$",
+        allow_origin_regex=r"^(https?://(127\.0\.0\.1|localhost)(:\d+)?|https://studio\.arkus\.cc)$",
         allow_methods=["*"],
         allow_headers=["*"],
     )
@@ -641,16 +641,16 @@ def create_app() -> FastAPI:
     return app
 
 
-def serve_local(port: int = DEFAULT_PORT) -> None:
+def serve_local(port: int = DEFAULT_PORT, host: str = DEFAULT_HOST) -> None:
     ensure_studio_dirs()
     app = create_app()
     SERVER_STATE_FILE.write_text(
-        json.dumps({"host": DEFAULT_HOST, "port": port, "pid": os.getpid(), "token": app.state.shutdown_token}),
+        json.dumps({"host": host, "port": port, "pid": os.getpid(), "token": app.state.shutdown_token}),
         encoding="utf-8",
     )
-    print(f"ARKUS Creative Studio aktif di http://{DEFAULT_HOST}:{port}", flush=True)
+    print(f"ARKUS Studio aktif di http://{host}:{port}", flush=True)
     try:
-        uvicorn.run(app, host=DEFAULT_HOST, port=port, log_level="warning")
+        uvicorn.run(app, host=host, port=port, log_level="warning")
     finally:
         SERVER_STATE_FILE.unlink(missing_ok=True)
 

@@ -29,13 +29,17 @@ THEMES = {
 MAX_FILE = 350 * 1024
 MAX_TEXT = 12000
 FPS = 30
-VOICE_PYTHON = RUNTIME / "vo-venv" / "Scripts" / "python.exe"
+def _venv_py(folder: Path) -> Path:
+    return folder / ("Scripts" if os.name == "nt" else "bin") / ("python.exe" if os.name == "nt" else "python")
+
+
+VOICE_PYTHON = _venv_py(RUNTIME / "vo-venv")
 VOICE_MODEL = RUNTIME / "vo-model"
 ARSET_VOICE = "arset"
-AUDIO8_PYTHON = RUNTIME / "audio8-venv" / "Scripts" / "python.exe"
+AUDIO8_PYTHON = _venv_py(RUNTIME / "audio8-venv")
 AUDIO8_MODEL = RUNTIME / "audio8-realistic-air" / "ready"
 ARSET_PROFILE = RUNTIME / "voice-clone"
-TUTUR_PYTHON = RUNTIME / "tutur-venv" / "Scripts" / "python.exe"
+TUTUR_PYTHON = _venv_py(RUNTIME / "tutur-venv")
 TUTUR_MODEL = RUNTIME / "tutur-v1" / "tutur.onnx"
 TUTUR_SPEAKERS = {"tutur-f1": 0, "tutur-f2": 1, "tutur-f3": 2, "tutur-m1": 3}
 VOICE_LABELS = {
