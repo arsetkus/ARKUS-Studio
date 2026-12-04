@@ -742,6 +742,17 @@ async function sendChatMessage(message) {
   }
 }
 
+function renderVoiceOptions(bootData) {
+  const voiceSel = $("#voiceSelect");
+  const options = (bootData.voices || []).map((v) => `<option value="${escapeHtml(v.id)}">${escapeHtml(v.name)}</option>`);
+  options.push(`<option value="voice-clone-needed">🎙️ Suara Saya (Rekam / Unggah)</option>`);
+  options.push(`<option value="none">🔇 Tanpa Suara (Musik / Teks Saja)</option>`);
+  voiceSel.innerHTML = options.join("");
+  if (state.plan && [...voiceSel.options].some((o) => o.value === state.plan.voice_id)) {
+    voiceSel.value = state.plan.voice_id;
+  }
+}
+
 function populateSelects() {
   const b = state.bootstrap;
   const paceSel = $("#paceSelect");
@@ -753,31 +764,16 @@ function populateSelects() {
   const dialSel = $("#dialectSelect");
   dialSel.innerHTML = b.dialects.map((d) => `<option value="${d.id}">${escapeHtml(d.label)}</option>`).join("");
 
-  reloadBootstrapVoices();
+  renderVoiceOptions(b);
 }
 
 async function reloadBootstrapVoices() {
   const b = await api("/api/studio/bootstrap");
   state.bootstrap = b;
-  const voiceSel = $("#voiceSelect");
-  const options = b.voices.map((v) => `<option value="${escapeHtml(v.id)}">${escapeHtml(v.name)}</option>`);
-  options.push(`<option value="voice-clone-needed">🎙️ Suara Saya (Rekam / Unggah)</option>`);
-  options.push(`<option value="none">🔇 Tanpa Suara (Musik / Teks Saja)</option>`);
-  voiceSel.innerHTML = options.join("");
-  if (state.plan && [...voiceSel.options].some((o) => o.value === state.plan.voice_id)) {
-    voiceSel.value = state.plan.voice_id;
-  }
+  renderVoiceOptions(b);
 }
 
-async function init() {
-  const boot = await api("/api/studio/bootstrap");
-  state.bootstrap = boot;
-  state.plan = structuredClone(boot.default_plan);
-  $("#llmStatusPill").textContent = boot.llm.label;
-  populateSelects();
-  renderChat();
-  renderPlan();
-  renderMaterials();
+function bindEvents() {
 
   // Starter cards & quick chips
   document.querySelectorAll(".starter-card").forEach((btn) => {
@@ -873,45 +869,50 @@ async function init() {
   // History modal
   const histModal = $("#historyModal");
   $("#historyBtn").onclick = async () => {
-    const data = await api("/api/studio/sessions");
     const list = $("#historyList");
-    list.innerHTML = "";
-    if (!data.sessions.length) {
-      list.innerHTML = `<p class="muted">Belum ada proyek tersimpan.</p>`;
-    } else {
-      data.sessions.forEach((s) => {
-        const row = document.createElement("div");
-        row.className = "session-row";
-        row.innerHTML = `
-          <div>
-            <strong>${escapeHtml(s.title)}</strong>
-            <small>${s.shots_count} adegan</small>
-          </div>
-          <div class="btn-row">
-            <button class="btn small primary" type="button">Buka</button>
-            <button class="btn ghost small danger" type="button">Hapus</button>
-          </div>
-        `;
-        row.querySelector(".primary").onclick = async () => {
-          const loaded = await api(`/api/studio/sessions/${s.session_id}`);
-          state.sessionId = loaded.session.session_id;
-          state.history = loaded.session.history || [];
-          state.plan = loaded.session.plan;
-          state.gaps = loaded.gaps;
-          renderChat();
-          renderPlan();
-          renderMaterials();
-          switchTab("plan");
-          histModal.close();
-        };
-        row.querySelector(".danger").onclick = async () => {
-          await api(`/api/studio/sessions/${s.session_id}`, { method: "DELETE" });
-          row.remove();
-        };
-        list.appendChild(row);
-      });
-    }
+    list.innerHTML = `<p class="muted">Memuat riwayat…</p>`;
     histModal.showModal();
+    try {
+      const data = await api("/api/studio/sessions");
+      list.innerHTML = "";
+      if (!data.sessions.length) {
+        list.innerHTML = `<p class="muted">Belum ada proyek tersimpan.</p>`;
+      } else {
+        data.sessions.forEach((s) => {
+          const row = document.createElement("div");
+          row.className = "session-row";
+          row.innerHTML = `
+            <div>
+              <strong>${escapeHtml(s.title)}</strong>
+              <small>${s.shots_count} adegan</small>
+            </div>
+            <div class="btn-row">
+              <button class="btn small primary" type="button">Buka</button>
+              <button class="btn ghost small danger" type="button">Hapus</button>
+            </div>
+          `;
+          row.querySelector(".primary").onclick = async () => {
+            const loaded = await api(`/api/studio/sessions/${s.session_id}`);
+            state.sessionId = loaded.session.session_id;
+            state.history = loaded.session.history || [];
+            state.plan = loaded.session.plan;
+            state.gaps = loaded.gaps;
+            renderChat();
+            renderPlan();
+            renderMaterials();
+            switchTab("plan");
+            histModal.close();
+          };
+          row.querySelector(".danger").onclick = async () => {
+            await api(`/api/studio/sessions/${s.session_id}`, { method: "DELETE" });
+            row.remove();
+          };
+          list.appendChild(row);
+        });
+      }
+    } catch (err) {
+      list.innerHTML = `<p class="muted">Gagal memuat riwayat: ${escapeHtml(err.message)}</p>`;
+    }
   };
   $("#closeHistoryBtn").onclick = () => histModal.close();
 
@@ -1031,47 +1032,79 @@ async function init() {
   $("#testVideoBtn").onclick = () => runConnTest("video", $("#testVideoResult"));
 
   $("#aiSettingsBtn").onclick = async () => {
-    const res = await api("/api/studio/settings");
-    const s = res.settings;
-    $("#llmProviderSelect").value = s.llm.provider || "auto";
-    $("#llmBaseUrl").value = s.llm.base_url || "http://127.0.0.1:11434/v1";
-    $("#llmModel").value = s.llm.model || "";
-    $("#llmApiKey").value = "";
-    $("#llmKeyStatus").textContent = s.llm.has_api_key ? "(tersimpan)" : "";
-
-    $("#audioProviderSelect").value = s.audio.provider || "local";
-    $("#audioLabel").value = s.audio.label || "Suara AI Eksternal";
-    $("#audioBaseUrl").value = s.audio.base_url || "";
-    $("#audioModel").value = s.audio.model || "";
-    $("#audioVoiceId").value = s.audio.voice_id || "";
-    $("#audioApiKey").value = "";
-    $("#audioKeyStatus").textContent = s.audio.has_api_key ? "(tersimpan)" : "";
-
-    $("#videoProviderSelect").value = s.video.provider || "local";
-    $("#videoBaseUrl").value = s.video.base_url || "";
-    $("#videoModel").value = s.video.model || "";
-    $("#videoApiKey").value = "";
-    $("#videoKeyStatus").textContent = s.video.has_api_key ? "(tersimpan)" : "";
-
     $("#testLlmResult").textContent = "";
     $("#testAudioResult").textContent = "";
     $("#testVideoResult").textContent = "";
     syncSettingsVisibility();
     aiModal.showModal();
+    try {
+      let s;
+      try {
+        const res = await api("/api/studio/settings");
+        s = res.settings;
+      } catch {
+        const legacy = await api("/api/studio/llm-config");
+        s = {
+          llm: legacy.config || {},
+          audio: { provider: "local", label: "Suara AI Eksternal", base_url: "", model: "", voice_id: "", has_api_key: false },
+          video: { provider: "local", base_url: "", model: "", has_api_key: false },
+        };
+        $("#testAudioResult").textContent = "Restart server (stop-studio lalu start-studio) agar pengaturan Audio/Video eksternal aktif.";
+      }
+      $("#llmProviderSelect").value = s.llm.provider || "auto";
+      $("#llmBaseUrl").value = s.llm.base_url || "http://127.0.0.1:11434/v1";
+      $("#llmModel").value = s.llm.model || "";
+      $("#llmApiKey").value = "";
+      $("#llmKeyStatus").textContent = s.llm.has_api_key ? "(tersimpan)" : "";
+
+      $("#audioProviderSelect").value = s.audio.provider || "local";
+      $("#audioLabel").value = s.audio.label || "Suara AI Eksternal";
+      $("#audioBaseUrl").value = s.audio.base_url || "";
+      $("#audioModel").value = s.audio.model || "";
+      $("#audioVoiceId").value = s.audio.voice_id || "";
+      $("#audioApiKey").value = "";
+      $("#audioKeyStatus").textContent = s.audio.has_api_key ? "(tersimpan)" : "";
+
+      $("#videoProviderSelect").value = s.video.provider || "local";
+      $("#videoBaseUrl").value = s.video.base_url || "";
+      $("#videoModel").value = s.video.model || "";
+      $("#videoApiKey").value = "";
+      $("#videoKeyStatus").textContent = s.video.has_api_key ? "(tersimpan)" : "";
+
+      syncSettingsVisibility();
+    } catch (err) {
+      $("#testLlmResult").textContent = `Gagal memuat pengaturan: ${err.message}`;
+    }
   };
   $("#closeAiSettingsBtn").onclick = () => aiModal.close();
   $("#aiSettingsForm").onsubmit = async (e) => {
     e.preventDefault();
-    const res = await api("/api/studio/settings", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(collectSettingsPayload()),
-    });
-    $("#llmStatusPill").textContent = res.llm_status.label;
-    await reloadBootstrapVoices();
-    renderMaterials();
-    aiModal.close();
+    try {
+      const res = await api("/api/studio/settings", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(collectSettingsPayload()),
+      });
+      $("#llmStatusPill").textContent = res.llm_status.label;
+      await reloadBootstrapVoices();
+      renderMaterials();
+      aiModal.close();
+    } catch (err) {
+      $("#testLlmResult").textContent = `Gagal menyimpan: ${err.message} (pastikan server sudah di-restart)`;
+    }
   };
+}
+
+async function init() {
+  bindEvents();
+  const boot = await api("/api/studio/bootstrap");
+  state.bootstrap = boot;
+  state.plan = structuredClone(boot.default_plan);
+  $("#llmStatusPill").textContent = boot.llm.label;
+  populateSelects();
+  renderChat();
+  renderPlan();
+  renderMaterials();
 }
 
 init().catch((err) => {
