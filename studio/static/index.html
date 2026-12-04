@@ -216,37 +216,130 @@
   </dialog>
 
   <!-- MODAL: PENGATURAN AI (OPSIONAL) -->
-  <dialog class="modal" id="aiSettingsModal">
+  <dialog class="modal modal-wide" id="aiSettingsModal">
     <div class="modal-head">
-      <h3>Pengaturan Asisten AI (Opsional)</h3>
+      <h3>Pengaturan Model AI &amp; Layanan Eksternal</h3>
       <button class="btn ghost small" id="closeAiSettingsBtn" type="button">Tutup</button>
     </div>
     <form class="modal-body" id="aiSettingsForm">
-      <p class="muted">Aplikasi sudah memiliki Asisten Produser Lokal bawaan. Jika kamu menjalankan Ollama lokal atau punya API key Gemini / OpenAI, kamu bisa menghubungkannya di sini.</p>
-      <label class="field">
-        <span>Mode Asisten AI</span>
-        <select id="llmProviderSelect">
-          <option value="auto">Otomatis (Pakai Ollama jika aktif, jika tidak pakai Asisten Lokal)</option>
-          <option value="builtin">Asisten Produser Lokal (Tanpa internet / API key)</option>
-          <option value="ollama">Ollama Lokal</option>
-          <option value="gemini">Google Gemini API</option>
-          <option value="openai">OpenAI / Groq / LM Studio (Kompatibel OpenAI)</option>
-        </select>
-      </label>
-      <label class="field">
-        <span>Alamat Server LLM (untuk Ollama / OpenAI-compatible)</span>
-        <input id="llmBaseUrl" type="text" placeholder="http://127.0.0.1:11434/v1">
-      </label>
-      <label class="field">
-        <span>Nama Model</span>
-        <input id="llmModel" type="text" placeholder="Contoh: llama3.1, qwen2.5, atau gemini-2.5-flash">
-      </label>
-      <label class="field">
-        <span>API Key (kosongkan untuk Ollama / Asisten Lokal)</span>
-        <input id="llmApiKey" type="password" placeholder="Masukkan API key jika pakai layanan cloud">
-      </label>
+      <div class="settings-tabs" role="tablist">
+        <button class="settings-tab active" data-stab="llm" type="button">🧠 Model AI (LLM)</button>
+        <button class="settings-tab" data-stab="audio" type="button">🎙️ Audio Eksternal</button>
+        <button class="settings-tab" data-stab="video" type="button">🎬 Video / Visual Eksternal</button>
+      </div>
+
+      <!-- TAB 1: LLM -->
+      <div class="settings-pane active" id="stab-llm">
+        <p class="muted">Kus sudah punya Asisten Lokal bawaan. Pilih provider di bawah jika ingin memakai LLM lokal (Ollama/LM Studio) atau cloud (Gemini, OpenAI, Groq, OpenRouter, DeepSeek).</p>
+        <label class="field">
+          <span>Provider AI LLM</span>
+          <select id="llmProviderSelect">
+            <option value="auto">Otomatis (Pakai Ollama jika aktif, jika tidak pakai Kus Lokal)</option>
+            <option value="builtin">Kus Asisten Lokal (Tanpa internet / API key)</option>
+            <option value="ollama">Ollama Lokal</option>
+            <option value="lmstudio">LM Studio Lokal</option>
+            <option value="gemini">Google Gemini API</option>
+            <option value="openai">OpenAI</option>
+            <option value="groq">Groq</option>
+            <option value="openrouter">OpenRouter</option>
+            <option value="deepseek">DeepSeek</option>
+          </select>
+        </label>
+        <label class="field" id="llmBaseUrlField">
+          <span>Alamat Server LLM</span>
+          <input id="llmBaseUrl" type="text" placeholder="http://127.0.0.1:11434/v1">
+        </label>
+        <label class="field" id="llmModelField">
+          <span>Nama Model</span>
+          <input id="llmModel" type="text" placeholder="Contoh: llama3.1, qwen2.5, atau gemini-2.5-flash">
+        </label>
+        <label class="field" id="llmApiKeyField">
+          <span>API Key <small id="llmKeyStatus"></small></span>
+          <input id="llmApiKey" type="password" placeholder="Kosongkan untuk Ollama / Kus Lokal">
+        </label>
+        <div class="btn-row">
+          <button class="btn ghost small" id="testLlmBtn" type="button">Tes Koneksi LLM</button>
+          <span class="muted" id="testLlmResult"></span>
+        </div>
+      </div>
+
+      <!-- TAB 2: EXTERNAL AUDIO -->
+      <div class="settings-pane" id="stab-audio">
+        <p class="muted">Secara default suara memakai Audio Studio lokal (Tutur &amp; Voice Clone). Aktifkan opsi di bawah jika ingin menambah layanan Generate Audio eksternal.</p>
+        <label class="field">
+          <span>Layanan Generate Audio</span>
+          <select id="audioProviderSelect">
+            <option value="local">Bawaan ARKUS Audio Studio (Lokal)</option>
+            <option value="openai_tts">OpenAI TTS / Compatible (/audio/speech)</option>
+            <option value="elevenlabs">ElevenLabs TTS</option>
+            <option value="custom_http">Server TTS HTTP Kustom (Kokoro / Coqui / Lainnya)</option>
+          </select>
+        </label>
+        <div id="audioExternalFields" hidden>
+          <label class="field">
+            <span>Nama Tampilan di Pilihan Suara</span>
+            <input id="audioLabel" type="text" placeholder="Contoh: Suara Studio Eksternal">
+          </label>
+          <label class="field" id="audioBaseUrlField">
+            <span>Alamat Server / Endpoint TTS</span>
+            <input id="audioBaseUrl" type="text" placeholder="https://api.openai.com/v1 atau http://127.0.0.1:8880/v1">
+          </label>
+          <div class="grid-2">
+            <label class="field">
+              <span>Model TTS</span>
+              <input id="audioModel" type="text" placeholder="gpt-4o-mini-tts / eleven_multilingual_v2">
+            </label>
+            <label class="field">
+              <span>Voice ID / Nama Suara</span>
+              <input id="audioVoiceId" type="text" placeholder="alloy / Voice ID ElevenLabs">
+            </label>
+          </div>
+          <label class="field">
+            <span>API Key <small id="audioKeyStatus"></small></span>
+            <input id="audioApiKey" type="password" placeholder="API key layanan audio (jika perlu)">
+          </label>
+        </div>
+        <div class="btn-row">
+          <button class="btn ghost small" id="testAudioBtn" type="button">Tes Koneksi Audio</button>
+          <span class="muted" id="testAudioResult"></span>
+        </div>
+      </div>
+
+      <!-- TAB 3: EXTERNAL VIDEO / VISUAL -->
+      <div class="settings-pane" id="stab-video">
+        <p class="muted">Tambahkan layanan Generate Video atau Gambar AI eksternal. Jika diaktifkan, tombol <strong>Generate AI Eksternal</strong> akan muncul di form kelengkapan bahan tiap shot.</p>
+        <label class="field">
+          <span>Layanan Generate Video / Visual</span>
+          <select id="videoProviderSelect">
+            <option value="local">Bawaan ARKUS (Kartu Visual + Wikimedia Commons)</option>
+            <option value="openai_image">OpenAI Image (DALL·E 3 / GPT-Image)</option>
+            <option value="gemini_imagen">Google Imagen (Gemini API)</option>
+            <option value="comfyui">ComfyUI Lokal</option>
+            <option value="custom_http">Server Video / Gambar AI HTTP Kustom</option>
+          </select>
+        </label>
+        <div id="videoExternalFields" hidden>
+          <label class="field" id="videoBaseUrlField">
+            <span>Alamat Server / Endpoint Video AI</span>
+            <input id="videoBaseUrl" type="text" placeholder="http://127.0.0.1:8188 atau URL API generator">
+          </label>
+          <label class="field">
+            <span>Nama Model</span>
+            <input id="videoModel" type="text" placeholder="dall-e-3, imagen-3.0-generate-002, atau nama model">
+          </label>
+          <label class="field">
+            <span>API Key <small id="videoKeyStatus"></small></span>
+            <input id="videoApiKey" type="password" placeholder="API key layanan video/gambar (jika perlu)">
+          </label>
+        </div>
+        <div class="btn-row">
+          <button class="btn ghost small" id="testVideoBtn" type="button">Tes Koneksi Video</button>
+          <span class="muted" id="testVideoResult"></span>
+        </div>
+      </div>
+
       <div class="btn-row end">
-        <button class="btn primary" type="submit">Simpan Pengaturan</button>
+        <button class="btn primary" type="submit">Simpan Semua Pengaturan</button>
       </div>
     </form>
   </dialog>

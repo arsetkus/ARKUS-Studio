@@ -8,12 +8,14 @@ from pathlib import Path
 
 from engine.project import ASSETS
 from engine.render import describe_file
-from studio.config import OUTPUT_DIR, SESSIONS_DIR
+from studio.config import CONFIG_FILE, OUTPUT_DIR, SESSIONS_DIR
 from studio.server import (
+    AllSettingsRequest,
     AutoVisualRequest,
     ChatRequest,
     PlanRequest,
     ProduceRequest,
+    TestProviderRequest,
     VoicePreviewRequest,
     create_app,
 )
@@ -145,6 +147,40 @@ class TestCreativeStudio(unittest.TestCase):
                 (SESSIONS_DIR / f"{session_id}.json").unlink(missing_ok=True)
             if job_id:
                 (OUTPUT_DIR / f"{job_id}.mp4").unlink(missing_ok=True)
+
+    def test_external_ai_settings_and_masking(self) -> None:
+        app = create_app()
+        routes = {r.path: r.endpoint for r in app.routes if hasattr(r, "endpoint")}
+        prev_cfg = CONFIG_FILE.read_text(encoding="utf-8") if CONFIG_FILE.is_file() else None
+        try:
+            saved = routes["/api/studio/settings"](
+                AllSettingsRequest(
+                    llm={"provider": "groq", "base_url": "https://api.groq.com/openai/v1", "model": "llama-3.3-70b-versatile", "api_key": "secret-llm"},
+                    audio={"provider": "elevenlabs", "label": "Suara Eleven", "voice_id": "21m00Tcm4TlvDq8ikWAM", "api_key": "secret-aud"},
+                    video={"provider": "custom_http", "base_url": "http://127.0.0.1:9000/generate", "model": "wan2.1"},
+                )
+            )
+            self.assertTrue(saved["ok"])
+            self.assertEqual(saved["settings"]["llm"]["api_key"], "")
+            self.assertTrue(saved["settings"]["llm"]["has_api_key"])
+            self.assertTrue(saved["settings"]["audio"]["has_api_key"])
+
+            boot = routes["/api/studio/bootstrap"]()
+            self.assertTrue(boot["external"]["audio_enabled"])
+            self.assertTrue(boot["external"]["video_enabled"])
+            self.assertTrue(any(v["id"] == "external:elevenlabs" for v in boot["voices"]))
+
+            test_res = routes["/api/studio/settings/test"](
+                TestProviderRequest(section="llm", config={"provider": "builtin"})
+            )
+            self.assertTrue(test_res["ok"])
+        finally:
+            app.state.jobs.shutdown()
+            app.state.audio_engine.shutdown()
+            if prev_cfg is None:
+                CONFIG_FILE.unlink(missing_ok=True)
+            else:
+                CONFIG_FILE.write_text(prev_cfg, encoding="utf-8")
 
 
 if __name__ == "__main__":

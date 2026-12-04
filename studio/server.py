@@ -48,8 +48,17 @@ from .config import (
     SESSIONS_DIR,
     STATIC_DIR,
     ensure_studio_dirs,
+    load_ai_settings,
     load_llm_config,
+    mask_ai_settings,
+    save_ai_settings,
     save_llm_config,
+)
+from .external_providers import (
+    external_audio_voice_entry,
+    generate_external_visual,
+    synthesize_external_audio,
+    test_provider_connection,
 )
 from .gaps import analyze_missing_materials, generate_mood_visual_card
 from .llm import default_plan, detect_llm_status, discuss_with_producer, normalize_plan
@@ -74,6 +83,7 @@ class AutoVisualRequest(BaseModel):
     mood: str = Field("cinematic")
     format: str = Field("portrait")
     shot_index: int = Field(0, ge=0, le=32)
+    source: str = Field("card")  # card | external
 
 
 class VoicePreviewRequest(BaseModel):
@@ -99,6 +109,17 @@ class LLMConfigRequest(BaseModel):
     base_url: str = Field("http://127.0.0.1:11434/v1")
     api_key: str = Field("")
     model: str = Field("")
+
+
+class AllSettingsRequest(BaseModel):
+    llm: dict[str, Any] = Field(default_factory=dict)
+    audio: dict[str, Any] = Field(default_factory=dict)
+    video: dict[str, Any] = Field(default_factory=dict)
+
+
+class TestProviderRequest(BaseModel):
+    section: str = Field(..., pattern="^(llm|audio|video)$")
+    config: dict[str, Any] = Field(default_factory=dict)
 
 
 def _session_path(session_id: str) -> Path:
@@ -190,7 +211,11 @@ def create_app() -> FastAPI:
 
     @app.get("/api/studio/bootstrap")
     def bootstrap():
+        settings = load_ai_settings()
         voices = [v for v in audio_engine.list_voices() if v.get("available")]
+        ext_voice = external_audio_voice_entry(settings)
+        if ext_voice:
+            voices.append(ext_voice)
         return {
             "formats": list(FORMAT_PRESETS.values()),
             "moods": list(MOOD_PRESETS.values()),
@@ -199,6 +224,12 @@ def create_app() -> FastAPI:
             "bgm_catalog": BGM_CATALOG,
             "voices": voices,
             "llm": detect_llm_status(),
+            "external": {
+                "audio_enabled": settings["audio"]["provider"] != "local",
+                "audio_provider": settings["audio"]["provider"],
+                "video_enabled": settings["video"]["provider"] != "local",
+                "video_provider": settings["video"]["provider"],
+            },
             "sessions": _list_sessions(),
             "default_plan": default_plan(),
         }
@@ -235,13 +266,21 @@ def create_app() -> FastAPI:
     @app.post("/api/studio/auto-visual")
     def auto_visual(req: AutoVisualRequest):
         try:
-            asset = generate_mood_visual_card(
-                title=req.title,
-                visual_description=req.visual_description,
-                mood_id=req.mood,
-                format_id=req.format,
-                shot_index=req.shot_index,
-            )
+            if req.source == "external":
+                prompt = f"{req.title}. {req.visual_description}".strip(". ")
+                asset = generate_external_visual(
+                    prompt=prompt,
+                    format_id=req.format,
+                    shot_index=req.shot_index,
+                )
+            else:
+                asset = generate_mood_visual_card(
+                    title=req.title,
+                    visual_description=req.visual_description,
+                    mood_id=req.mood,
+                    format_id=req.format,
+                    shot_index=req.shot_index,
+                )
             return {
                 "ok": True,
                 "asset": {
@@ -249,7 +288,7 @@ def create_app() -> FastAPI:
                     "thumb_url": f"/api/studio/assets/thumbnail?src={asset['src']}",
                 },
             }
-        except ProjectError as exc:
+        except (ProjectError, ValueError, RuntimeError, OSError) as exc:
             raise HTTPException(status_code=400, detail=str(exc)) from exc
 
     @app.post("/api/studio/assets/upload")
@@ -320,6 +359,19 @@ def create_app() -> FastAPI:
             raise HTTPException(status_code=400, detail="Pilih atau rekam suara terlebih dahulu untuk pratinjau.")
         mood = MOOD_PRESETS.get(req.mood, MOOD_PRESETS["cinematic"])
         try:
+            if req.voice_id.startswith("external:"):
+                clip_id = uuid.uuid4().hex[:12]
+                clip_dir = GENERATED_DIR / clip_id
+                clip_dir.mkdir(parents=True, exist_ok=True)
+                meta = synthesize_external_audio(req.text, clip_dir / "audio.wav")
+                (clip_dir / "meta.json").write_text(json.dumps({"format": "wav", **meta}), encoding="utf-8")
+                return {
+                    "ok": True,
+                    "clip_id": clip_id,
+                    "duration_sec": meta["duration_sec"],
+                    "spoken_text": meta["spoken_text"],
+                    "audio_url": f"/api/studio/clips/{clip_id}/audio",
+                }
             meta = audio_engine.synthesize_clip({
                 "text": req.text,
                 "voice_id": req.voice_id,
@@ -334,7 +386,7 @@ def create_app() -> FastAPI:
                 "spoken_text": meta["spoken_text"],
                 "audio_url": f"/api/studio/clips/{meta['clip_id']}/audio",
             }
-        except (ValueError, RuntimeError) as exc:
+        except (ValueError, RuntimeError, OSError) as exc:
             raise HTTPException(status_code=400, detail=str(exc)) from exc
 
     @app.get("/api/studio/clips/{clip_id}/audio")
@@ -435,6 +487,28 @@ def create_app() -> FastAPI:
         if path.is_file():
             path.unlink()
         return {"ok": True}
+
+    @app.get("/api/studio/settings")
+    def get_all_settings():
+        settings = load_ai_settings()
+        return {
+            "ok": True,
+            "settings": mask_ai_settings(settings),
+            "llm_status": detect_llm_status(settings["llm"]),
+        }
+
+    @app.post("/api/studio/settings")
+    def update_all_settings(req: AllSettingsRequest):
+        saved = save_ai_settings(req.model_dump())
+        return {
+            "ok": True,
+            "settings": mask_ai_settings(saved),
+            "llm_status": detect_llm_status(saved["llm"]),
+        }
+
+    @app.post("/api/studio/settings/test")
+    def test_settings_conn(req: TestProviderRequest):
+        return test_provider_connection(req.section, req.config)
 
     @app.get("/api/studio/llm-config")
     def get_llm_cfg():

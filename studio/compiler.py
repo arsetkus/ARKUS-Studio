@@ -98,14 +98,19 @@ def compile_plan_to_project(
                     pct = 5 + round((idx / max(1, total_cues)) * 35)
                     progress(pct, f"Membuat suara narasi ({idx + 1}/{total_cues})…")
                 clip_path = dest_dir / f"cue-{idx:03}.wav"
-                meta = audio_engine.synthesize_to_path(
-                    text=line,
-                    voice_id=voice_id,
-                    destination=clip_path,
-                    dialect=dialect,
-                    preset=mood["dsp_preset"],
-                    output_format="wav",
-                )
+                if voice_id.startswith("external:"):
+                    from .external_providers import synthesize_external_audio
+
+                    meta = synthesize_external_audio(line, clip_path)
+                else:
+                    meta = audio_engine.synthesize_to_path(
+                        text=line,
+                        voice_id=voice_id,
+                        destination=clip_path,
+                        dialect=dialect,
+                        preset=mood["dsp_preset"],
+                        output_format="wav",
+                    )
                 cue_durations.append(float(meta["duration_sec"]))
                 cue_spoken_texts.append(meta.get("spoken_text") or line)
         except Exception:

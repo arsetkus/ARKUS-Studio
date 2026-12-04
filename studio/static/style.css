@@ -454,7 +454,31 @@ dialog.modal {
   width: min(520px, 94vw);
   padding: 0;
 }
+dialog.modal.modal-wide { width: min(620px, 95vw); }
 dialog.modal::backdrop { background: rgba(0, 0, 0, 0.7); }
+
+.settings-tabs {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  background: var(--bg);
+  padding: 5px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+}
+.settings-tab {
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  font-size: 12.5px;
+  font-weight: 600;
+  padding: 8px 6px;
+  border-radius: 7px;
+  cursor: pointer;
+}
+.settings-tab.active { background: var(--surface-2); color: var(--gold); }
+.settings-pane { display: none; flex-direction: column; gap: 11px; }
+.settings-pane.active { display: flex; }
 .modal-head {
   display: flex; justify-content: space-between; align-items: center;
   padding: 14px 18px; border-bottom: 1px solid var(--border);

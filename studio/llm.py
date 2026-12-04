@@ -150,6 +150,15 @@ def _probe_ollama(base_url: str) -> list[str]:
         return []
 
 
+OPENAI_COMPAT_PROVIDERS = {
+    "openai": "OpenAI",
+    "groq": "Groq",
+    "openrouter": "OpenRouter",
+    "deepseek": "DeepSeek",
+    "lmstudio": "LM Studio",
+}
+
+
 def detect_llm_status(cfg: dict[str, Any] | None = None) -> dict[str, Any]:
     cfg = cfg or load_llm_config()
     provider = cfg.get("provider", "auto")
@@ -158,8 +167,9 @@ def detect_llm_status(cfg: dict[str, Any] | None = None) -> dict[str, Any]:
         return {"active_mode": "builtin", "label": "Kus · Asisten Lokal", "ollama_models": ollama_models}
     if provider == "gemini" and cfg.get("api_key"):
         return {"active_mode": "gemini", "label": f"Kus · Gemini ({cfg.get('model') or 'gemini-2.5-flash'})", "ollama_models": ollama_models}
-    if provider == "openai" and cfg.get("base_url"):
-        return {"active_mode": "openai", "label": f"Kus · LLM API ({cfg.get('model') or 'default'})", "ollama_models": ollama_models}
+    if provider in OPENAI_COMPAT_PROVIDERS and cfg.get("base_url"):
+        pname = OPENAI_COMPAT_PROVIDERS[provider]
+        return {"active_mode": "openai", "label": f"Kus · {pname} ({cfg.get('model') or 'default'})", "ollama_models": ollama_models}
     if provider == "ollama" and ollama_models:
         model = cfg.get("model") or ollama_models[0]
         return {"active_mode": "ollama", "label": f"Kus · Ollama ({model})", "ollama_models": ollama_models, "model": model}

@@ -150,28 +150,93 @@ def ensure_studio_dirs() -> None:
         folder.mkdir(parents=True, exist_ok=True)
 
 
-def load_llm_config() -> dict[str, Any]:
+DEFAULT_LLM_SETTINGS: dict[str, Any] = {
+    "provider": "auto",  # auto | builtin | ollama | gemini | openai | groq | openrouter | deepseek | lmstudio
+    "base_url": os.environ.get("ARKUS_LLM_BASE_URL", "http://127.0.0.1:11434/v1"),
+    "api_key": os.environ.get("ARKUS_LLM_API_KEY", ""),
+    "model": os.environ.get("ARKUS_LLM_MODEL", ""),
+}
+
+DEFAULT_AUDIO_SETTINGS: dict[str, Any] = {
+    "provider": "local",  # local | openai_tts | elevenlabs | custom_http
+    "base_url": os.environ.get("ARKUS_AUDIO_BASE_URL", ""),
+    "api_key": os.environ.get("ARKUS_AUDIO_API_KEY", ""),
+    "model": os.environ.get("ARKUS_AUDIO_MODEL", ""),
+    "voice_id": os.environ.get("ARKUS_AUDIO_VOICE_ID", ""),
+    "label": os.environ.get("ARKUS_AUDIO_LABEL", "Suara AI Eksternal"),
+}
+
+DEFAULT_VIDEO_SETTINGS: dict[str, Any] = {
+    "provider": "local",  # local | openai_image | gemini_imagen | comfyui | custom_http
+    "base_url": os.environ.get("ARKUS_VIDEO_BASE_URL", ""),
+    "api_key": os.environ.get("ARKUS_VIDEO_API_KEY", ""),
+    "model": os.environ.get("ARKUS_VIDEO_MODEL", ""),
+}
+
+
+def load_ai_settings() -> dict[str, dict[str, Any]]:
+    """Load unified AI settings for LLM, external Audio, and external Video/Visual."""
     ensure_studio_dirs()
-    defaults: dict[str, Any] = {
-        "provider": "auto",  # auto | builtin | ollama | openai | gemini
-        "base_url": os.environ.get("ARKUS_LLM_BASE_URL", "http://127.0.0.1:11434/v1"),
-        "api_key": os.environ.get("ARKUS_LLM_API_KEY", ""),
-        "model": os.environ.get("ARKUS_LLM_MODEL", ""),
+    settings: dict[str, dict[str, Any]] = {
+        "llm": dict(DEFAULT_LLM_SETTINGS),
+        "audio": dict(DEFAULT_AUDIO_SETTINGS),
+        "video": dict(DEFAULT_VIDEO_SETTINGS),
     }
     if CONFIG_FILE.is_file():
         try:
             saved = json.loads(CONFIG_FILE.read_text(encoding="utf-8"))
             if isinstance(saved, dict):
-                defaults.update({k: v for k, v in saved.items() if v is not None})
+                # Support legacy flat LLM config seamlessly
+                if "llm" not in saved and any(k in saved for k in ("provider", "base_url", "api_key", "model")):
+                    for k in ("provider", "base_url", "api_key", "model"):
+                        if isinstance(saved.get(k), str):
+                            settings["llm"][k] = saved[k]
+                for section in ("llm", "audio", "video"):
+                    sec_data = saved.get(section)
+                    if isinstance(sec_data, dict):
+                        for k, v in sec_data.items():
+                            if k in settings[section] and isinstance(v, str):
+                                settings[section][k] = v
         except (OSError, ValueError):
             pass
-    return defaults
+    return settings
+
+
+def save_ai_settings(patch: dict[str, Any]) -> dict[str, dict[str, Any]]:
+    """Persist unified AI settings while preserving untouched secrets."""
+    current = load_ai_settings()
+    for section in ("llm", "audio", "video"):
+        sec_patch = patch.get(section)
+        if not isinstance(sec_patch, dict):
+            continue
+        for k, v in sec_patch.items():
+            if k not in current[section] or not isinstance(v, str):
+                continue
+            if k == "api_key" and not v.strip():
+                # Keep existing key unless explicitly cleared via clear_api_key
+                continue
+            current[section][k] = v.strip()
+        if sec_patch.get("clear_api_key"):
+            current[section]["api_key"] = ""
+    CONFIG_FILE.write_text(json.dumps(current, ensure_ascii=False, indent=2), encoding="utf-8")
+    return current
+
+
+def mask_ai_settings(settings: dict[str, dict[str, Any]]) -> dict[str, dict[str, Any]]:
+    masked: dict[str, dict[str, Any]] = {}
+    for section, data in settings.items():
+        masked[section] = {
+            **data,
+            "has_api_key": bool(data.get("api_key")),
+            "api_key": "",
+        }
+    return masked
+
+
+def load_llm_config() -> dict[str, Any]:
+    return load_ai_settings()["llm"]
 
 
 def save_llm_config(patch: dict[str, Any]) -> dict[str, Any]:
-    current = load_llm_config()
-    for key in ("provider", "base_url", "api_key", "model"):
-        if key in patch and isinstance(patch[key], str):
-            current[key] = patch[key].strip()
-    CONFIG_FILE.write_text(json.dumps(current, ensure_ascii=False, indent=2), encoding="utf-8")
-    return {**current, "api_key": "***" if current.get("api_key") else ""}
+    updated = save_ai_settings({"llm": patch})["llm"]
+    return {**updated, "api_key": "***" if updated.get("api_key") else ""}

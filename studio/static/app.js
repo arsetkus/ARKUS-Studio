@@ -321,6 +321,7 @@ function renderMaterials() {
 
 function buildShotVisualGapCard(gap) {
   const shot = state.plan.shots[gap.shot_index];
+  const extVideoOn = Boolean(state.bootstrap?.external?.video_enabled);
   const card = document.createElement("div");
   card.className = "gap-card";
   card.innerHTML = `
@@ -332,6 +333,7 @@ function buildShotVisualGapCard(gap) {
         <input type="file" accept="image/png,image/jpeg,image/webp,video/mp4,video/quicktime,video/webm" hidden>
       </label>
       <button class="btn small" data-act="commons" type="button">🔍 Cari Foto Gratis</button>
+      ${extVideoOn ? `<button class="btn small primary" data-act="ext-visual" type="button">🎬 Generate AI Eksternal</button>` : ""}
       <button class="btn small" data-act="auto-card" type="button">✨ Buat Visual Otomatis</button>
       <button class="btn ghost small" data-act="text-only" type="button">Teks Saja</button>
     </div>
@@ -382,6 +384,37 @@ function buildShotVisualGapCard(gap) {
       alert(err.message);
     }
   });
+
+  // External AI visual/video generator handler
+  const extBtn = card.querySelector('[data-act="ext-visual"]');
+  if (extBtn) {
+    extBtn.onclick = async () => {
+      extBtn.disabled = true;
+      extBtn.textContent = "Generating AI…";
+      try {
+        const res = await api("/api/studio/auto-visual", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            title: shot.title,
+            visual_description: shot.visual_description,
+            mood: state.plan.mood,
+            format: state.plan.format,
+            shot_index: gap.shot_index,
+            source: "external",
+          }),
+        });
+        shot.asset_src = res.asset.src;
+        shot.asset_kind = res.asset.type;
+        shot.visual_mode = "asset";
+        await refreshGaps();
+      } catch (err) {
+        alert(err.message);
+        extBtn.disabled = false;
+        extBtn.textContent = "🎬 Generate AI Eksternal";
+      }
+    };
+  }
 
   // Auto visual card handler
   card.querySelector('[data-act="auto-card"]').onclick = async (e) => {
@@ -882,30 +915,161 @@ async function init() {
   };
   $("#closeHistoryBtn").onclick = () => histModal.close();
 
-  // AI Settings modal
+  // AI Settings modal (LLM, External Audio, External Video)
   const aiModal = $("#aiSettingsModal");
+  const llmPresetDefaults = {
+    ollama: { url: "http://127.0.0.1:11434/v1", model: "llama3.1" },
+    lmstudio: { url: "http://127.0.0.1:1234/v1", model: "local-model" },
+    gemini: { url: "https://generativelanguage.googleapis.com", model: "gemini-2.5-flash" },
+    openai: { url: "https://api.openai.com/v1", model: "gpt-4o-mini" },
+    groq: { url: "https://api.groq.com/openai/v1", model: "llama-3.3-70b-versatile" },
+    openrouter: { url: "https://openrouter.ai/api/v1", model: "google/gemini-2.5-flash" },
+    deepseek: { url: "https://api.deepseek.com/v1", model: "deepseek-chat" },
+  };
+  const audioPresetDefaults = {
+    openai_tts: { url: "https://api.openai.com/v1", model: "gpt-4o-mini-tts", voice: "alloy" },
+    elevenlabs: { url: "https://api.elevenlabs.io/v1", model: "eleven_multilingual_v2", voice: "21m00Tcm4TlvDq8ikWAM" },
+    custom_http: { url: "http://127.0.0.1:8880/v1/audio/speech", model: "kokoro", voice: "af_heart" },
+  };
+  const videoPresetDefaults = {
+    openai_image: { url: "https://api.openai.com/v1", model: "dall-e-3" },
+    gemini_imagen: { url: "https://generativelanguage.googleapis.com", model: "imagen-3.0-generate-002" },
+    comfyui: { url: "http://127.0.0.1:8188", model: "" },
+    custom_http: { url: "http://127.0.0.1:9000/generate", model: "" },
+  };
+
+  function syncSettingsVisibility() {
+    const llmP = $("#llmProviderSelect").value;
+    $("#llmBaseUrlField").hidden = llmP === "builtin" || llmP === "gemini";
+    $("#llmModelField").hidden = llmP === "builtin";
+    $("#llmApiKeyField").hidden = llmP === "builtin" || llmP === "ollama" || llmP === "lmstudio";
+
+    const audP = $("#audioProviderSelect").value;
+    $("#audioExternalFields").hidden = audP === "local";
+    $("#audioBaseUrlField").hidden = audP === "elevenlabs";
+
+    const vidP = $("#videoProviderSelect").value;
+    $("#videoExternalFields").hidden = vidP === "local";
+    $("#videoBaseUrlField").hidden = vidP === "gemini_imagen";
+  }
+
+  document.querySelectorAll(".settings-tab").forEach((btn) => {
+    btn.onclick = () => {
+      document.querySelectorAll(".settings-tab").forEach((b) => b.classList.toggle("active", b === btn));
+      document.querySelectorAll(".settings-pane").forEach((p) => p.classList.toggle("active", p.id === `stab-${btn.dataset.stab}`));
+    };
+  });
+
+  $("#llmProviderSelect").onchange = () => {
+    const d = llmPresetDefaults[$("#llmProviderSelect").value];
+    if (d) {
+      $("#llmBaseUrl").value = d.url;
+      if (!$("#llmModel").value) $("#llmModel").value = d.model;
+    }
+    syncSettingsVisibility();
+  };
+  $("#audioProviderSelect").onchange = () => {
+    const d = audioPresetDefaults[$("#audioProviderSelect").value];
+    if (d) {
+      $("#audioBaseUrl").value = d.url;
+      $("#audioModel").value = d.model;
+      $("#audioVoiceId").value = d.voice;
+    }
+    syncSettingsVisibility();
+  };
+  $("#videoProviderSelect").onchange = () => {
+    const d = videoPresetDefaults[$("#videoProviderSelect").value];
+    if (d) {
+      $("#videoBaseUrl").value = d.url;
+      $("#videoModel").value = d.model;
+    }
+    syncSettingsVisibility();
+  };
+
+  function collectSettingsPayload() {
+    return {
+      llm: {
+        provider: $("#llmProviderSelect").value,
+        base_url: $("#llmBaseUrl").value,
+        model: $("#llmModel").value,
+        api_key: $("#llmApiKey").value,
+      },
+      audio: {
+        provider: $("#audioProviderSelect").value,
+        label: $("#audioLabel").value,
+        base_url: $("#audioBaseUrl").value,
+        model: $("#audioModel").value,
+        voice_id: $("#audioVoiceId").value,
+        api_key: $("#audioApiKey").value,
+      },
+      video: {
+        provider: $("#videoProviderSelect").value,
+        base_url: $("#videoBaseUrl").value,
+        model: $("#videoModel").value,
+        api_key: $("#videoApiKey").value,
+      },
+    };
+  }
+
+  async function runConnTest(section, targetEl) {
+    targetEl.textContent = "Menguji koneksi…";
+    try {
+      const payload = collectSettingsPayload();
+      const res = await api("/api/studio/settings/test", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ section, config: payload[section] }),
+      });
+      targetEl.textContent = res.message;
+    } catch (err) {
+      targetEl.textContent = err.message;
+    }
+  }
+
+  $("#testLlmBtn").onclick = () => runConnTest("llm", $("#testLlmResult"));
+  $("#testAudioBtn").onclick = () => runConnTest("audio", $("#testAudioResult"));
+  $("#testVideoBtn").onclick = () => runConnTest("video", $("#testVideoResult"));
+
   $("#aiSettingsBtn").onclick = async () => {
-    const res = await api("/api/studio/llm-config");
-    $("#llmProviderSelect").value = res.config.provider || "auto";
-    $("#llmBaseUrl").value = res.config.base_url || "http://127.0.0.1:11434/v1";
-    $("#llmModel").value = res.config.model || "";
+    const res = await api("/api/studio/settings");
+    const s = res.settings;
+    $("#llmProviderSelect").value = s.llm.provider || "auto";
+    $("#llmBaseUrl").value = s.llm.base_url || "http://127.0.0.1:11434/v1";
+    $("#llmModel").value = s.llm.model || "";
     $("#llmApiKey").value = "";
+    $("#llmKeyStatus").textContent = s.llm.has_api_key ? "(tersimpan)" : "";
+
+    $("#audioProviderSelect").value = s.audio.provider || "local";
+    $("#audioLabel").value = s.audio.label || "Suara AI Eksternal";
+    $("#audioBaseUrl").value = s.audio.base_url || "";
+    $("#audioModel").value = s.audio.model || "";
+    $("#audioVoiceId").value = s.audio.voice_id || "";
+    $("#audioApiKey").value = "";
+    $("#audioKeyStatus").textContent = s.audio.has_api_key ? "(tersimpan)" : "";
+
+    $("#videoProviderSelect").value = s.video.provider || "local";
+    $("#videoBaseUrl").value = s.video.base_url || "";
+    $("#videoModel").value = s.video.model || "";
+    $("#videoApiKey").value = "";
+    $("#videoKeyStatus").textContent = s.video.has_api_key ? "(tersimpan)" : "";
+
+    $("#testLlmResult").textContent = "";
+    $("#testAudioResult").textContent = "";
+    $("#testVideoResult").textContent = "";
+    syncSettingsVisibility();
     aiModal.showModal();
   };
   $("#closeAiSettingsBtn").onclick = () => aiModal.close();
   $("#aiSettingsForm").onsubmit = async (e) => {
     e.preventDefault();
-    const res = await api("/api/studio/llm-config", {
+    const res = await api("/api/studio/settings", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        provider: $("#llmProviderSelect").value,
-        base_url: $("#llmBaseUrl").value,
-        model: $("#llmModel").value,
-        api_key: $("#llmApiKey").value,
-      }),
+      body: JSON.stringify(collectSettingsPayload()),
     });
-    $("#llmStatusPill").textContent = res.status.label;
+    $("#llmStatusPill").textContent = res.llm_status.label;
+    await reloadBootstrapVoices();
+    renderMaterials();
     aiModal.close();
   };
 }

@@ -159,6 +159,21 @@ def analyze_missing_materials(plan: dict[str, Any], audio_engine: AudioEngine) -
             "description": "Anda memilih memakai suara pribadi. Rekam suara singkat 5–15 detik atau pilih profil suara yang sudah ada.",
             "existing_profiles": [{"id": f"profile:{p['id']}", "name": p["name"]} for p in user_profiles],
         })
+    elif voice_id.startswith("external:"):
+        from .external_providers import external_audio_voice_entry
+
+        ext_entry = external_audio_voice_entry()
+        if not ext_entry or ext_entry["id"] != voice_id:
+            voices = {v["id"]: v for v in audio_engine.list_voices()}
+            available_voices = [{"id": v["id"], "name": v["name"]} for v in voices.values() if v.get("available")]
+            gaps.append({
+                "id": "voice-unavailable",
+                "kind": "voice_unavailable",
+                "blocking": True,
+                "title": "Layanan Suara Eksternal Belum Aktif",
+                "description": "Atur layanan audio eksternal di Pengaturan AI atau pilih suara bawaan.",
+                "available_voices": available_voices,
+            })
     elif voice_id != "none":
         voices = {v["id"]: v for v in audio_engine.list_voices()}
         vinfo = voices.get(voice_id)
